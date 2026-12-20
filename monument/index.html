@@ -257,6 +257,8 @@ Marie MARTIN 1941 – 2019</textarea></div>
       <div class="field"><label for="mail">E-mail</label><input id="mail" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="lieu">Commune du cimetière</label><input id="lieu" name="cimetiere"></div>
     </div>
+    <div class="field"><label>Texte à graver</label><pre id="gvue" style="white-space:pre-wrap;margin:0;padding:12px;border-radius:12px;background:light-dark(#f7f1e3,#1a2840);font:14px/1.6 Inter,sans-serif"></pre></div>
+    <label class="check"><input type="checkbox" id="ortho" name="orthographe_verifiee" value="oui" required> J'ai vérifié l'orthographe des noms, prénoms et dates à graver</label>
     <div class="field"><label for="msg">Message</label><textarea id="msg" name="message" placeholder="Dimensions de la concession, caveau, monument existant à remplacer, symbole particulier…"></textarea></div>
     <div class="row"><button class="btn" type="submit">Envoyer ma demande</button></div>
     <div id="done" role="status"></div>
@@ -1028,9 +1030,22 @@ function prix(s){
 }
 const TRAVAUX=[['t-caveau','caveau neuf'],['t-fosse','fosse pleine terre'],['t-depose',"dépose de l'ancien monument"],['t-habillage','habillage granit du caveau'],['t-renov','nettoyage / rénovation'],['t-semelle','remplacement de semelle ou de seuil'],['t-gravure','gravure sur monument existant']];
 const travaux=()=>TRAVAUX.filter(([id])=>$(id).checked).map(([id,n])=>id==='t-caveau'?`${n} (${$('places').value||'?'} places)`:n);
+function gravureDetail(s){
+  const P=nom(POLICES,s.police),cm=v=>(Math.round(v*10)/10).toString().replace('.',',')+' cm';
+  const L=[`Style de lettres : ${P} · couleur des lettres : ${nom(FINITIONS,s.fin)}`];
+  SURFS.forEach(([sf,sn])=>{const its=ITEMS.filter(it=>it.surf===sf&&itemOn(it,s));if(!its.length)return;L.push(`${sn} :`);
+    its.forEach(it=>{
+      if(it.type==='titre')L.push(`  • Nom (lettres de ${cm(CAP.titre*it.s*100)}) : « ${s.titre} » (${compte(s.titre)} lettres)`);
+      if(it.type==='texte')s.lignes.forEach((l,i)=>L.push(`  • Ligne ${i+1} (lettres de ${cm(CAP.texte*it.s*100)}) : « ${l} » (${compte(l)} lettres)`));
+      if(it.type==='libre')(it.txt||'').split('\n').filter(Boolean).forEach(l=>L.push(`  • Texte (lettres de ${cm(CAP.libre*it.s*100)}) : « ${l} » (${compte(l)} lettres)`));
+      if(it.type==='sym')L.push(`  • Symbole : ${nom(SYMBOLES,s.sym)}, ${nom(FINITIONS,s.sfin).toLowerCase()}, hauteur ${cm(15*it.s)}`);
+      if(it.type==='photo')L.push(`  • Médaillon photo porcelaine : ${cm(10*it.s)} × ${cm(13*it.s)}`);
+    });});
+  return L;
+}
 function resume(){
   const s=etat(),p=prix(s);
-  return[`Structure : ${nom(ENSEMBLES,s.ens)}, ${nom(PLACES,s.pl)}${s.mono?', tombale monolithique':''}`,`Stèle : ${s.forme.nom}, chants ${nom(CHANTS,s.chant).toLowerCase()}`,
+  return['— GRAVURE À RÉALISER (texte exact saisi par le client) —',...gravureDetail(s),'— COMPOSITION —',`Structure : ${nom(ENSEMBLES,s.ens)}, ${nom(PLACES,s.pl)}${s.mono?', tombale monolithique':''}`,`Stèle : ${s.forme.nom}, chants ${nom(CHANTS,s.chant).toLowerCase()}`,
     `Granit : ${nom(GRANITS,s.granit)}${PARTS.filter(([k])=>s.gp[k]!=='meme').map(([k,n])=>` (${n.toLowerCase()} : ${nom(GRANITS,s.gp[k])})`).join('')}${s.accent!=='meme'?` (semelle/socle : ${nom(ACCENTS,s.accent)})`:''}`,`Lettres : ${nom(POLICES,s.police)}, ${nom(FINITIONS,s.fin).toLowerCase()}`,
     `Symbole : ${nom(SYMBOLES,s.sym)}${s.sym!=='aucun'?' ('+nom(FINITIONS,s.sfin).toLowerCase()+')':''}`,`Médaillon photo : ${s.med?'oui':'non'}`,
     ...(['caveau','priedieu','coffre'].includes(s.ens)?[`Habillage : façade${FACES.filter(([id])=>$(id).checked).map(([,n])=>', '+n.toLowerCase()).join('')}${FACES.some(([id])=>!$(id).checked)?' (non habillé : '+FACES.filter(([id])=>!$(id).checked).map(([,n])=>n.toLowerCase()).join(', ')+')':''}`]:[]),
@@ -1051,7 +1066,7 @@ function maj(e){
   $('faces').hidden=!['caveau','priedieu','coffre'].includes(s0.ens);plan();
   if(s0.forme.id==='coeur'&&lastForme!=='coeur'&&DIM.soc){DIM.ste[0]=DIM.soc[0]-4;DIM.ste[1]=Math.round(DIM.ste[0]/COEUR_F);['0','1'].forEach(i=>$('d-ste-'+i)&&($('d-ste-'+i).value=DIM.ste[+i]));}
   lastForme=s0.forme.id;
-  const s=etat();prix(s);drawEditor();
+  const s=etat();prix(s);drawEditor();if($('gvue'))$('gvue').textContent=gravureDetail(s).join('\n');
   cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{build();eclate(true);if(s.ens!==lastEns){lastEns=s.ens;setCam(document.querySelector('[data-cam][aria-pressed=true]')?.dataset.cam||'tq');}});
 }
 document.addEventListener('input',e=>{if(!e.target.closest('#devis'))maj();});
@@ -1116,7 +1131,7 @@ function vue(x,s,kind,X0,Y0,BW,BH,titre){
   if(kind==='face'&&st){const[a1,b1]=P(st.x-st.w/2,st.y+st.h/2),[a2,b2]=P(st.x+st.w/2,st.y-st.h/2);cote(x,a1,a2,b1-22,true,'Stèle '+cm(st.w));cote(x,b1,b2,a2+34,false,cm(st.h));}
 }
 function fiche(s,f){
-  const W=1600,H=2263,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const GL=gravureDetail(s),W=1600,H=2005+GL.length*32+100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#14233c';x.fillRect(0,0,W,150);x.fillStyle='#8aa0bf';x.fillRect(0,150,W,5);
   x.fillStyle='#f3ead6';x.font='600 46px Cinzel,Georgia,serif';x.fillText('PRATS marbrerie',50,70);
@@ -1134,8 +1149,9 @@ function fiche(s,f){
     const T=prix(s).T;let y=1460;x.fillStyle='#14233c';x.font='700 26px Inter,sans-serif';x.fillText('Pièces (cm)',830,y-14);
     x.font='400 19px Inter,sans-serif';T.P.forEach(p=>{if(y>1990)return;x.fillStyle='#1d2433';x.fillText(p.nom.slice(0,40),830,y+20);x.textAlign='right';x.fillText(`${p.L} × ${p.l} × ${p.e}`,1550,y+20);x.textAlign='left';
       x.fillStyle='#6b7385';x.font='400 16px Inter,sans-serif';x.fillText(nom(GRANITS,p.gr),830,y+40);x.font='400 19px Inter,sans-serif';y+=48;});
-    const r=resume().split('\n').slice(0,6);x.fillStyle='#14233c';x.font='700 24px Inter,sans-serif';x.fillText('Composition',50,2030);
-    x.font='400 20px Inter,sans-serif';x.fillStyle='#1d2433';r.forEach((l,i)=>x.fillText(l.slice(0,120),50,2066+i*30));
+    x.fillStyle='#f7f1e3';x.fillRect(40,2005,W-80,GL.length*32+70);x.strokeStyle='#e6dcc2';x.strokeRect(40,2005,W-80,GL.length*32+70);
+    x.fillStyle='#14233c';x.font='700 26px Inter,sans-serif';x.fillText('Gravure à réaliser · texte exact saisi par le client',60,2045);
+    GL.forEach((l,i)=>{x.font=(l.endsWith(':')&&!l.startsWith(' ')?'700':'400')+' 21px Inter,sans-serif';x.fillStyle='#1d2433';x.fillText(l.slice(0,130),60,2085+i*32);});
     res(c);};im.src=img||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';});
 }
 let ENVOI=false;
@@ -1158,6 +1174,7 @@ $('devis').addEventListener('submit',async e=>{
     box.innerHTML='<b>Envoi de votre demande avec le plan…</b>';ENVOI=true;HTMLFormElement.prototype.submit.call(f);return;
   }
   box.innerHTML=`<b>Votre composition est prête.</b> Sur le site, ce plan et la maquette 3D sont envoyés automatiquement avec la demande.
+    <pre style="white-space:pre-wrap;font:14px/1.6 Inter,sans-serif;margin:10px 0 0">${esc(gravureDetail(s).join('\n'))}</pre>
     <img src="${url}" alt="Plan coté et maquette 3D du monument" style="width:100%;margin-top:10px;border-radius:10px;border:1px solid var(--line)">
     <div class="row"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:marbrerieprats@gmail.com?subject=${encodeURIComponent('Demande de devis monument')}&body=${encodeURIComponent(corps)}">Ouvrir mon e-mail</a><button type="button" class="btn alt" id="copier">Copier le texte</button></div>
     <p class="hint">Ou appelez le 07 61 91 36 25 · marbrerieprats@gmail.com</p>`;

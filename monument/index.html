@@ -735,7 +735,7 @@ $('reset').onclick=()=>{dimKey='';maj();};
 $('devis').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target,r=resume(),box=$('done');$('composition').value=r;let ok=false;
-  if(/netlify\.app$|prats/i.test(location.hostname)){try{const res=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});ok=res.ok;}catch(_){}}
+  if(/netlify\.app$/i.test(location.hostname)){try{const res=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});ok=res.ok;}catch(_){}}
   const corps=`${r}\n\nNom : ${f.nom.value}\nTéléphone : ${f.telephone.value}\nE-mail : ${f.email.value}\nCimetière : ${f.cimetiere.value}\n\n${f.message.value}`;
   box.style.display='block';
   box.innerHTML=ok?`<b>Merci, votre demande est bien envoyée.</b> Nous vous rappelons rapidement avec un devis.`

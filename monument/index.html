@@ -170,7 +170,7 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
     <div hidden><div class="opts" id="ensembles"></div><input type="checkbox" id="mono"></div>
   </div>
   <div class="panel">
-    <h2>Dimensions sur mesure</h2>
+    <h2>2. Dimensions sur mesure</h2>
     <div id="faces" class="faces" hidden>
       <h3>Plaquage des côtés</h3>
       <p class="hint" style="margin:0 0 8px">Décochez un côté s'il est collé à un caveau voisin ou à un mur : il ne sera ni plaqué ni compté.</p>
@@ -188,14 +188,15 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
     <div class="scroll"><table id="nomen"></table></div>
   </div>
   <div class="panel">
-    <h2>2. Stèle</h2>
+    <h2>3. Stèle</h2>
     <div class="opts" id="formes"></div>
     <h3>Façonnage des chants</h3>
     <div class="opts" id="chants"></div>
     <p class="hint">Livre, double stèle, découpe sur mesure : sur demande.</p>
   </div>
   <div class="panel">
-    <h2>3. Granit</h2>
+    <h2>4. Granit</h2>
+    <h3>Granit principal · tombale, dessus et cadre</h3>
     <div class="opts gopts" id="granits"></div>
     <h3>Granit pièce par pièce</h3>
     <p class="hint" style="margin:0 0 8px">Touchez une pièce, puis choisissez son granit.</p>
@@ -206,7 +207,7 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
     <div class="opts gopts" id="accents"></div>
   </div>
   <div class="panel">
-    <h2>4. Inscription</h2>
+    <h2>5. Inscription</h2>
     <div class="field"><label for="titre">Nom principal (lettres de 4 à 5 cm)</label><input id="titre" maxlength="26" value="Famille MARTIN"></div>
     <div class="field"><label for="texte">Autres lignes (lettres de 2,5 cm)</label><textarea id="texte" maxlength="180">Jean MARTIN 1938 – 2024
 Marie MARTIN 1941 – 2019</textarea></div>
@@ -217,7 +218,7 @@ Marie MARTIN 1941 – 2019</textarea></div>
     <div class="opts" id="finitions"></div>
   </div>
   <div class="panel">
-    <h2>5. Symbole et photo</h2>
+    <h2>6. Symbole et photo</h2>
     <div class="opts" id="symboles"></div>
     <h3>Couleur du symbole</h3>
     <div class="opts" id="symfins"></div>
@@ -226,7 +227,7 @@ Marie MARTIN 1941 – 2019</textarea></div>
     <p class="hint">Colombe, Vierge, rameau, dessin personnalisé : réalisés à la main sur demande.</p>
   </div>
   <div class="panel">
-    <h2>6. Mise en page de la gravure</h2>
+    <h2>7. Mise en page de la gravure</h2>
     <p class="hint" style="margin:0 0 10px">Faites glisser le texte, le symbole et la photo où vous voulez. Touchez un élément pour changer sa taille.</p>
     <div class="stabs" id="stabs" role="tablist"></div>
     <div class="edwrap"><canvas id="ed" aria-label="Aperçu de la face à graver, faites glisser les éléments"></canvas></div>
@@ -234,7 +235,7 @@ Marie MARTIN 1941 – 2019</textarea></div>
     <div class="row" style="margin-top:10px"><button type="button" class="btn alt" id="addtxt">+ Ajouter un texte sur cette face</button></div>
   </div>
   <div class="panel">
-    <h2>7. Travaux à prévoir</h2>
+    <h2>8. Travaux à prévoir</h2>
     <label class="check"><input type="checkbox" id="t-caveau"> Caveau neuf, terrassement compris</label>
     <div class="field" id="places-box" style="margin-left:32px;display:none"><label for="places">Nombre de places</label><input id="places" type="number" min="1" max="8" value="2" inputmode="numeric" style="max-width:120px"></div>
     <label class="check"><input type="checkbox" id="t-fosse"> Fosse en pleine terre</label>
@@ -246,10 +247,10 @@ Marie MARTIN 1941 – 2019</textarea></div>
     <p class="hint">Ces travaux sont chiffrés sur devis après visite au cimetière.</p>
   </div>
 
-  <form class="panel" id="devis" name="configurateur" method="POST" data-netlify="true">
+  <form class="panel" id="devis" name="configurateur" method="POST" enctype="multipart/form-data">
     <input type="hidden" name="form-name" value="configurateur">
     <input type="hidden" name="composition" id="composition">
-    <h2>8. Recevoir mon devis</h2>
+    <h2>9. Recevoir mon devis</h2>
     <div class="grid2">
       <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" required autocomplete="name"></div>
       <div class="field"><label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" autocomplete="tel"></div>
@@ -299,6 +300,17 @@ header p{opacity:.9}
 .btn{border-radius:12px;border-bottom:0;background:linear-gradient(180deg,#1f3356,#14233c);box-shadow:0 6px 16px -8px #14233c;font-size:16px}
 .btn.alt{background:transparent;box-shadow:none}
 @media(min-width:900px){.wrap{padding:26px 20px 60px}}
+.picon{width:40px;height:44px}
+.part{padding:10px 4px 8px}
+.panel+.panel{margin-top:22px}
+.panel{padding:0 16px 20px;overflow:hidden;border:1px solid light-dark(#ebe3cf,#26344d)}
+.panel+.panel{margin-top:26px}
+.panel h2{margin:0 -16px 18px;padding:15px 16px;background:linear-gradient(100deg,#14233c,#22385e);color:#f3ead6;border-bottom:3px solid #8aa0bf;font-size:19px}
+.panel h2 .num{background:#f3ead6;color:#14233c;font-weight:700}
+.panel h3::before{content:"";width:7px;height:7px;border-radius:50%;background:#8aa0bf;flex:none}
+.panel h3{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:var(--ink);font-size:14px}
+.panel h3::after{content:"";flex:1;height:1px;background:light-dark(#ece6d8,#26344d)}
+.panel h2+h3,.panel h2+p+h3{margin-top:4px}
 </style>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
@@ -915,12 +927,25 @@ const sw=o=>`<i class="sw${o.id==='meme'?' meme':''}" data-sw="${o.id}"></i><spa
 radios('granits','granit',GRANITS,sw,0);
 radios('accents','accent',ACCENTS.map(a=>a.id==='meme'?{...a,t:'que la tombale'}:{...a,t:GRANITS.find(g=>g.id===a.id)?.t||''}),sw,0);
 radios('verts','vert',[{id:'meme',nom:'Même granit',t:'que la tombale'},...GRANITS],sw,0);
+// petite icône de la pièce, remplie avec son granit
+function partIcon(k,gid,meme){
+  const fill=`url(#pi-${k})`,pat=`<defs><pattern id="pi-${k}" patternUnits="userSpaceOnUse" width="60" height="40"><image href="granits/${gid}.jpg" width="60" height="40" preserveAspectRatio="xMidYMid slice"/></pattern></defs>`;
+  const st='stroke="#4a5160" stroke-width="1.2" stroke-linejoin="round"',dim=meme?' opacity=".55"':'';
+  let body='';
+  if(k==='stele'){const f=document.querySelector('input[name=forme]:checked')?.value||'vague';const pts=f==='coeur'?null:shapeOf(f,30,30).s.getPoints(30);
+    body=pts?`<path d="M${pts.map(p=>`${(5+p.x).toFixed(1)} ${(36-p.y).toFixed(1)}`).join('L')}Z" fill="${fill}" ${st}/><rect x="2" y="36" width="36" height="5" rx="1" fill="#9aa0a8" ${st}/>`
+      :`<path d="M20 34C8 26 5 18 5 13C5 7 10 5 13 5C16 5 19 7 20 10C21 7 24 5 27 5C30 5 35 7 35 13C35 18 32 26 20 34Z" fill="${fill}" ${st}/><rect x="2" y="36" width="36" height="5" rx="1" fill="#9aa0a8" ${st}/>`;}
+  if(k==='porte')body=`<rect x="4" y="6" width="5" height="34" fill="#c7cbd1" ${st}/><rect x="31" y="6" width="5" height="34" fill="#c7cbd1" ${st}/><rect x="9" y="6" width="22" height="34" fill="${fill}" ${st}/><circle cx="20" cy="10" r="1.2" fill="#c9a24b"/><ellipse cx="20" cy="17" rx="3" ry="3.6" fill="none" stroke="#a67c2e" stroke-width="1.4"/>`;
+  if(k==='joues')body=`<rect x="9" y="6" width="22" height="34" fill="#c7cbd1" ${st}/><rect x="3" y="6" width="7" height="34" fill="${fill}" ${st}/><rect x="30" y="6" width="7" height="34" fill="${fill}" ${st}/>`;
+  if(k==='plaq')body=`<path d="M3 16L13 20L13 40L3 36Z" fill="#c7cbd1" ${st}/><path d="M13 20L37 12L37 32L13 40Z" fill="${fill}" ${st}/><path d="M3 16L27 8L37 12L13 20Z" fill="#e4e6e9" ${st}/>`;
+  return`<svg class="picon" viewBox="0 0 40 44" aria-hidden="true"${dim}>${pat}${body}</svg>`;
+}
 const PARTS=[['stele','Stèle'],['porte','Porte'],['joues','Joues'],['plaq','Plaquages']];let PART='stele';
 function drawParts(){
   const ens=document.querySelector('input[name=ensemble]:checked')?.value,cav=ens==='caveau',plq=['caveau','priedieu','coffre'].includes(ens);
   if((!cav&&(PART==='porte'||PART==='joues'))||(!plq&&PART==='plaq'))PART='stele';
   $('parts').innerHTML=PARTS.map(([k,n])=>{const v=$('gp-'+k).value,G=GRANITS.find(g=>g.id===v);const hid=(k==='porte'||k==='joues')?!cav:k==='plaq'?!plq:false;
-    return`<button type="button" class="part" role="tab" data-p="${k}" aria-selected="${k===PART}"${hid?' hidden':''}><i style="${G?`background-image:url(granits/${G.id}.jpg)`:'background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)'}"></i>${n}<small>${G?G.nom:'Même granit'}</small></button>`;}).join('');
+    return`<button type="button" class="part" role="tab" data-p="${k}" aria-selected="${k===PART}"${hid?' hidden':''}>${partIcon(k,G?G.id:(document.querySelector('input[name=granit]:checked')?.value||'tarn'),!G)}${n}<small>${G?G.nom:'Même granit'}</small></button>`;}).join('');
   const r=$('vert-'+$('gp-'+PART).value);if(r)r.checked=true;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.part');if(b){PART=b.dataset.p;drawParts();}});
@@ -1007,7 +1032,7 @@ function resume(){
   const s=etat(),p=prix(s);
   return[`Structure : ${nom(ENSEMBLES,s.ens)}, ${nom(PLACES,s.pl)}${s.mono?', tombale monolithique':''}`,`Stèle : ${s.forme.nom}, chants ${nom(CHANTS,s.chant).toLowerCase()}`,
     `Granit : ${nom(GRANITS,s.granit)}${PARTS.filter(([k])=>s.gp[k]!=='meme').map(([k,n])=>` (${n.toLowerCase()} : ${nom(GRANITS,s.gp[k])})`).join('')}${s.accent!=='meme'?` (semelle/socle : ${nom(ACCENTS,s.accent)})`:''}`,`Lettres : ${nom(POLICES,s.police)}, ${nom(FINITIONS,s.fin).toLowerCase()}`,
-    `Symbole : ${nom(SYMBOLES,s.sym)}${s.sym!=='aucun'?' ('+nom(FINITIONS,s.sfin).toLowerCase()+')':''}${s.sym!=='aucun'?' ('+nom(POSITIONS,s.pos).toLowerCase()+')':''}`,`Médaillon photo : ${s.med?'oui':'non'}`,
+    `Symbole : ${nom(SYMBOLES,s.sym)}${s.sym!=='aucun'?' ('+nom(FINITIONS,s.sfin).toLowerCase()+')':''}`,`Médaillon photo : ${s.med?'oui':'non'}`,
     ...(['caveau','priedieu','coffre'].includes(s.ens)?[`Habillage : façade${FACES.filter(([id])=>$(id).checked).map(([,n])=>', '+n.toLowerCase()).join('')}${FACES.some(([id])=>!$(id).checked)?' (non habillé : '+FACES.filter(([id])=>!$(id).checked).map(([,n])=>n.toLowerCase()).join(', ')+')':''}`]:[]),
     `Travaux : ${travaux().join(', ')||'aucun'}`,`Nom : ${s.titre||'—'}`,`Autres lignes : ${s.lignes.join(' / ')||'—'}`,...ITEMS.filter(it=>it.type==='libre'&&itemOn(it,s)).map(it=>`Texte sur ${SURFS.find(q=>q[0]===it.surf)[1].toLowerCase()} : ${it.txt}`),
     `Gravure : ${eur(p.total)} TTC (${p.lt} lettres nom, ${p.ll} lettres)`,
@@ -1042,17 +1067,103 @@ drawChoix();
   for(const G of GRANITS){document.querySelectorAll(`[data-sw="${G.id}"]`).forEach(i=>i.style.backgroundImage=`url(granits/${G.id}.jpg)`);await new Promise(r=>setTimeout(r,0));}
 })();
 
+/* ---------- Fiche envoyée avec la demande : maquette 3D + plan coté ---------- */
+function capture3D(W,H){
+  if(!R)return null;const was=ECL;if(was){ECL=false;eclate(true);}
+  const pos=cam.position.clone(),tg=ctl.target.clone(),asp=cam.aspect,k0=camK,sz=R.getSize(new THREE.Vector2()),pr=R.getPixelRatio();
+  R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();setCam('tq');ctl.update();R.render(scene,cam);
+  const url=R.domElement.toDataURL('image/png');
+  R.setPixelRatio(pr);R.setSize(sz.x,sz.y,false);cam.aspect=asp;cam.updateProjectionMatrix();cam.position.copy(pos);ctl.target.copy(tg);camK=k0;
+  document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===k0));
+  if(was){ECL=true;eclate(true);}R.render(scene,cam);return url;
+}
+function boites(){
+  const L=[];root.children.forEach(o=>{if(o.isGroup||!o.isMesh&&!o.isInstancedMesh)return;const m=o.material;if(m&&(m.transparent||m===brass||m===bronze||m===joint))return;
+    const b=new THREE.Box3().setFromObject(o),v=b.getSize(new THREE.Vector3());if(v.x<.05&&v.y<.05||v.x<.006||v.y<.006||v.z<.006)return;L.push(b);});return L;
+}
+function cote(x,a,b,pos,horiz,txt){ // ligne de cote
+  x.save();x.strokeStyle='#14233c';x.fillStyle='#14233c';x.lineWidth=1.4;x.font='600 22px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  const t=8;x.beginPath();
+  if(horiz){x.moveTo(a,pos);x.lineTo(b,pos);x.moveTo(a,pos-t);x.lineTo(a,pos+t);x.moveTo(b,pos-t);x.lineTo(b,pos+t);x.stroke();
+    const w=x.measureText(txt).width+12;x.fillStyle='#fff';x.fillRect((a+b)/2-w/2,pos-13,w,26);x.fillStyle='#14233c';x.fillText(txt,(a+b)/2,pos);}
+  else{x.moveTo(pos,a);x.lineTo(pos,b);x.moveTo(pos-t,a);x.lineTo(pos+t,a);x.moveTo(pos-t,b);x.lineTo(pos+t,b);x.stroke();
+    x.translate(pos,(a+b)/2);x.rotate(-Math.PI/2);const w=x.measureText(txt).width+12;x.fillStyle='#fff';x.fillRect(-w/2,-13,w,26);x.fillStyle='#14233c';x.fillText(txt,0,0);}
+  x.restore();
+}
+function vue(x,s,kind,X0,Y0,BW,BH,titre){
+  const B=boites(),st=STELE,th=(DIM.ste?.[2]||8)/100,box=new THREE.Box3();B.forEach(b=>box.union(b));
+  if(st)box.union(new THREE.Box3(new THREE.Vector3(st.x-st.w/2,st.y-st.h/2,st.z-th/2),new THREE.Vector3(st.x+st.w/2,st.y+st.h/2,st.z+th/2)));
+  const ax=kind==='face'?['x','y']:kind==='cote'?['z','y']:['x','z'],[ha,va]=ax;
+  const w=box.max[ha]-box.min[ha],h=box.max[va]-box.min[va],k=Math.min((BW-120)/w,(BH-110)/h),ox=X0+60+((BW-120)-w*k)/2,oy=Y0+50+((BH-110)-h*k)/2;
+  const P=(u,v)=>[ox+(u-box.min[ha])*k,kind==='dessus'?oy+(v-box.min[va])*k:oy+(box.max[va]-v)*k];
+  x.save();x.fillStyle='#14233c';x.font='700 26px Inter,sans-serif';x.textAlign='left';x.fillText(titre,X0+10,Y0+26);x.restore();
+  const depth=kind==='face'?'z':kind==='cote'?'x':'y';
+  const items=B.map(b=>({b,d:b.max[depth]}));if(st)items.push({st:1,d:st.z+th/2});
+  items.sort((p,q)=>p.d-q.d).forEach(it=>{
+    if(it.st){
+      if(kind==='face'){const[l,t]=P(st.x-st.w/2,st.y+st.h/2);x.save();x.translate(l,t);x.beginPath();
+        outline(s.forme.id,st.w,st.h).forEach(pts=>{pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p.x*k,(st.h-p.y)*k));x.closePath();});
+        x.fillStyle='#f1f2f4';x.fill();x.strokeStyle='#2b3342';x.lineWidth=2;x.stroke();x.clip();drawItems(x,k,'stele',st.w,st.h,s,true);x.restore();return;}
+      const b=new THREE.Box3(new THREE.Vector3(st.x-st.w/2,st.y-st.h/2,st.z-th/2),new THREE.Vector3(st.x+st.w/2,st.y+st.h/2,st.z+th/2));it.b=b;}
+    const b=it.b,[x1,y1]=P(b.min[ha],kind==='dessus'?b.min[va]:b.max[va]),[x2,y2]=P(b.max[ha],kind==='dessus'?b.max[va]:b.min[va]);
+    x.fillStyle=it.st?'#f1f2f4':'#e4e6ea';x.strokeStyle='#2b3342';x.lineWidth=1.6;x.fillRect(x1,y1,x2-x1,y2-y1);x.strokeRect(x1,y1,x2-x1,y2-y1);
+  });
+  if(kind==='face'&&s.ens==='caveau'&&DIM.cav){const[pw]=surfDims('porte');[['porte',-pw/2],['jg',null],['jd',null]].forEach(([sf])=>{
+    const[W,H]=surfDims(sf),mE=DIM.marche[2]/100,pW=DIM.porte[0]/100,lx=sf==='porte'?-pW/2:sf==='jg'?-pW/2-W:pW/2,[l,t]=P(lx,mE+H);
+    x.save();x.translate(l,t);x.beginPath();x.rect(0,0,W*k,H*k);x.clip();drawItems(x,k,sf,W,H,s,true);x.restore();});}
+  const cm=v=>Math.round(v*100)+' cm',[l,tp]=P(box.min[ha],kind==='dessus'?box.min[va]:box.max[va]),[r,bt]=P(box.max[ha],kind==='dessus'?box.max[va]:box.min[va]);
+  cote(x,l,r,bt+34,true,cm(w));cote(x,tp,bt,l-34,false,cm(h));
+  if(kind==='face'&&st){const[a1,b1]=P(st.x-st.w/2,st.y+st.h/2),[a2,b2]=P(st.x+st.w/2,st.y-st.h/2);cote(x,a1,a2,b1-22,true,'Stèle '+cm(st.w));cote(x,b1,b2,a2+34,false,cm(st.h));}
+}
+function fiche(s,f){
+  const W=1600,H=2263,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#14233c';x.fillRect(0,0,W,150);x.fillStyle='#8aa0bf';x.fillRect(0,150,W,5);
+  x.fillStyle='#f3ead6';x.font='600 46px Cinzel,Georgia,serif';x.fillText('PRATS marbrerie',50,70);
+  x.font='500 24px Inter,sans-serif';x.fillStyle='#cfd6e2';x.fillText('Demande de devis · '+new Date().toLocaleDateString('fr-FR'),50,112);
+  x.textAlign='right';x.fillStyle='#f3ead6';x.font='600 28px Inter,sans-serif';x.fillText(f.nom.value||'',W-50,62);
+  x.font='400 22px Inter,sans-serif';x.fillStyle='#cfd6e2';x.fillText([f.telephone.value,f.cimetiere.value].filter(Boolean).join(' · '),W-50,100);x.textAlign='left';
+  const img=capture3D(1500,640);
+  return new Promise(res=>{const im=new Image();im.onload=()=>{
+    const sky=x.createLinearGradient(0,180,0,820);sky.addColorStop(0,'#a9c4de');sky.addColorStop(.55,'#dfe6ec');sky.addColorStop(1,'#e9e3d7');x.fillStyle=sky;x.fillRect(50,180,1500,640);
+    x.drawImage(im,50,180,1500,640);x.strokeStyle='#d5d9e0';x.strokeRect(50,180,1500,640);
+    x.fillStyle='#14233c';x.font='700 26px Inter,sans-serif';x.fillText('Maquette 3D',60,215);
+    vue(x,s,'face',50,850,740,560,'Vue de face');vue(x,s,'cote',810,850,740,560,'Vue de côté');
+    vue(x,s,'dessus',50,1420,740,560,'Vue de dessus');
+    // liste des pièces
+    const T=prix(s).T;let y=1460;x.fillStyle='#14233c';x.font='700 26px Inter,sans-serif';x.fillText('Pièces (cm)',830,y-14);
+    x.font='400 19px Inter,sans-serif';T.P.forEach(p=>{if(y>1990)return;x.fillStyle='#1d2433';x.fillText(p.nom.slice(0,40),830,y+20);x.textAlign='right';x.fillText(`${p.L} × ${p.l} × ${p.e}`,1550,y+20);x.textAlign='left';
+      x.fillStyle='#6b7385';x.font='400 16px Inter,sans-serif';x.fillText(nom(GRANITS,p.gr),830,y+40);x.font='400 19px Inter,sans-serif';y+=48;});
+    const r=resume().split('\n').slice(0,6);x.fillStyle='#14233c';x.font='700 24px Inter,sans-serif';x.fillText('Composition',50,2030);
+    x.font='400 20px Inter,sans-serif';x.fillStyle='#1d2433';r.forEach((l,i)=>x.fillText(l.slice(0,120),50,2066+i*30));
+    res(c);};im.src=img||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';});
+}
+let ENVOI=false;
 $('devis').addEventListener('submit',async e=>{
+  if(ENVOI)return; // deuxième passage : envoi réel du formulaire
   e.preventDefault();
-  const f=e.target,r=resume(),box=$('done');$('composition').value=r;let ok=false;
-  if(/netlify\.app$/i.test(location.hostname)){try{const res=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});ok=res.ok;}catch(_){}}
+  const f=e.target,s=etat(),r=resume(),box=$('done');$('composition').value=r;
+  box.style.display='block';box.innerHTML='<b>Préparation du plan et de la maquette 3D…</b>';
+  const c=await fiche(s,f),url=c.toDataURL('image/jpeg',.9);
   const corps=`${r}\n\nNom : ${f.nom.value}\nTéléphone : ${f.telephone.value}\nE-mail : ${f.email.value}\nCimetière : ${f.cimetiere.value}\n\n${f.message.value}`;
-  box.style.display='block';
-  box.innerHTML=ok?`<b>Merci, votre demande est bien envoyée.</b> Nous vous rappelons rapidement avec un devis.`
-    :`<b>Votre composition est prête.</b> Envoyez-la par e-mail à marbrerieprats@gmail.com ou appelez le 07 61 91 36 25.<div class="row"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:marbrerieprats@gmail.com?subject=${encodeURIComponent('Demande de devis monument')}&body=${encodeURIComponent(corps)}">Ouvrir mon e-mail</a><button type="button" class="btn alt" id="copier">Copier le texte</button></div><pre>${esc(corps)}</pre>`;
-  const c=$('copier');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(corps);c.textContent='Copié';}catch(_){c.textContent='Copie impossible';}};
-  if(ok)f.reset();
+  const enLigne=/github\.io$/i.test(location.hostname);
+  if(enLigne){
+    try{
+      const blob=await (await fetch(url)).blob(),file=new File([blob],`plan-monument-${(f.nom.value||'client').replace(/[^\w-]+/g,'-')}.jpg`,{type:'image/jpeg'});
+      const fi=document.createElement('input');fi.type='file';fi.name='attachment';fi.hidden=true;const dt=new DataTransfer();dt.items.add(file);fi.files=dt.files;f.appendChild(fi);
+    }catch(_){}
+    const add=(n,v)=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.appendChild(i);};
+    add('_subject','Demande de devis monument · '+(f.nom.value||''));add('_template','table');add('_captcha','false');add('_next',location.href.split('?')[0]+'?envoye=1');
+    f.action='https://formsubmit.co/marbrerieprats@gmail.com';f.method='POST';f.enctype='multipart/form-data';
+    box.innerHTML='<b>Envoi de votre demande avec le plan…</b>';ENVOI=true;HTMLFormElement.prototype.submit.call(f);return;
+  }
+  box.innerHTML=`<b>Votre composition est prête.</b> Sur le site, ce plan et la maquette 3D sont envoyés automatiquement avec la demande.
+    <img src="${url}" alt="Plan coté et maquette 3D du monument" style="width:100%;margin-top:10px;border-radius:10px;border:1px solid var(--line)">
+    <div class="row"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:marbrerieprats@gmail.com?subject=${encodeURIComponent('Demande de devis monument')}&body=${encodeURIComponent(corps)}">Ouvrir mon e-mail</a><button type="button" class="btn alt" id="copier">Copier le texte</button></div>
+    <p class="hint">Ou appelez le 07 61 91 36 25 · marbrerieprats@gmail.com</p>`;
+  const cp=$('copier');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(corps);cp.textContent='Copié';}catch(_){cp.textContent='Copie impossible';}};
 });
+if(/[?&]envoye=1/.test(location.search)){const box=$('done');box.style.display='block';box.innerHTML='<b>Merci, votre demande est bien envoyée</b>, avec le plan et la maquette 3D de votre monument. Nous vous rappelons rapidement.';setTimeout(()=>$('devis').scrollIntoView({behavior:'smooth'}),1500);}
 }
 </script>
 <style>.mus{position:fixed;left:14px;bottom:90px;z-index:2147483000;background:#14233c;color:#f3ead6;border:1px solid #c9a24b;border-radius:999px;padding:10px 16px;font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);min-height:44px}</style>

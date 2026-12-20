@@ -44,6 +44,7 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
 .note{color:#aab4c6;font-size:13px;padding:0 14px 12px;margin:0}
 </style>
 <header>
+  <button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>
   <a href="../" style="display:inline-block;color:#c9a24b;text-decoration:none;font-weight:600;margin-bottom:8px">← PRATS marbrerie</a>
   <h1>Composez votre monument</h1>
   <p>Tournez autour du monument, choisissez la structure, le granit et l'inscription. Nous vous recontactons avec un devis précis.</p>
@@ -745,8 +746,7 @@ $('devis').addEventListener('submit',async e=>{
 });
 }
 </script>
-<style>.mus{position:fixed;left:14px;bottom:20px;z-index:50;background:#14233c;color:#f3ead6;border:1px solid #c9a24b;border-radius:999px;padding:10px 16px;font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);min-height:44px}</style>
-<button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>
+<style>header{position:relative}.mus{position:absolute;right:12px;top:12px;z-index:50;background:#14233c;color:#f3ead6;border:1px solid #c9a24b;border-radius:999px;padding:10px 16px;font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);min-height:44px}</style>
 <audio id="aud" src="../img/ambiance.mp3" loop preload="auto"></audio>
 <script>(function(){var b=document.getElementById("mus"),a=document.getElementById("aud");if(!b||!a)return;a.volume=1;function on(){b.textContent="♪ Musique : on";b.setAttribute("aria-pressed","true")}function off(){b.textContent="♪ Musique";b.setAttribute("aria-pressed","false")}b.onclick=function(ev){if(Date.now()-t0<600){return}if(a.paused){a.muted=false;a.load();var p=a.play();if(p&&p.then){p.then(on,function(){b.textContent="Son bloqué : augmente le volume"})}else{on()}}else{a.pause();off()}};var started=false;var t0=0;function go(){if(started||!a.paused)return;t0=Date.now();a.play().then(function(){started=true;on();rm()},function(){})}var ev=["touchstart","pointerdown","click","keydown","scroll"];function rm(){ev.forEach(function(e){document.removeEventListener(e,go,true)})}ev.forEach(function(e){document.addEventListener(e,go,{capture:true,passive:true})});go();a.addEventListener("error",function(){b.textContent="Musique indisponible"})})();</script>
 </body>

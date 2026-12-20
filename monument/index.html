@@ -473,13 +473,13 @@ const DEF={
   double:{sem:[130,240,10],sem2:[112,222,10],soc:[108,28,16],tom:[102,175,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
   entourage:{sem:[104,210,7],bord:[10,15],soc:[100,28,16],ste:[85,90,8],fruit:[2.5]},
   caveau:{cav:[120,240,72],porte:[80,72],joue:[20],marche:[126,34,8],soc:[116,28,16],tom:[110,190,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
-  priedieu:{seuil:[108,30,6],cof:[96,205,40],pd:[32],tom:[102,179,8],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
-  coffre:{seuil:[106,25,6],cof:[96,205,35],tom:[100,209,10],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
+  priedieu:{seuil:[108,30,6],cof:[96,205,40],pd:[32],bob:[35],tom:[102,141,8],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
+  coffre:{seuil:[106,25,6],cof:[96,205,35],bob:[35],tom:[100,172,10],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
   seule:{sem:[112,60,8],soc:[90,28,16],ste:[85,90,8],fruit:[2.5]}
 };
 const AUTO={'tom-0':1,'marche-0':1,'tom-1':0,'seuil-0':1};
 const DLAB={sem:['Semelle',['Largeur','Longueur','Épaisseur']],sem2:['Semelle 2e niveau',['Largeur','Longueur','Épaisseur']],tom:['Tombale',['Largeur','Longueur','Épaisseur']],
-  fruit:['Fruit de la stèle',['Élargissement en haut, par côté']],cof:['Coffre (plaques)',['Largeur','Longueur','Hauteur']],pd:['Prie-Dieu',['Profondeur']],seuil:['Seuil (semelle devant)',['Largeur','Débord devant','Épaisseur']],retrait:['Retrait de la tombale',['Par côté (2 à 5 cm)']],cav:['Caveau (hors-sol)',['Largeur','Longueur','Hauteur']],porte:['Porte',['Largeur','Hauteur']],joue:['Joues (×2)',['Largeur']],marche:['Marche',['Largeur','Profondeur','Épaisseur']],bord:['Bordures d\'entourage',['Largeur','Hauteur']],soc:['Socle',['Largeur','Profondeur','Hauteur']],ste:['Stèle',['Largeur','Hauteur','Épaisseur']]};
+  fruit:['Fruit de la stèle',['Élargissement en haut, par côté']],cof:['Coffre (plaques)',['Largeur','Longueur','Hauteur']],pd:['Prie-Dieu',['Profondeur']],bob:['Bobechon (sous socle et stèle)',['Profondeur']],seuil:['Seuil (semelle devant)',['Largeur','Débord devant','Épaisseur']],retrait:['Retrait de la tombale',['Par côté (2 à 5 cm)']],cav:['Caveau (hors-sol)',['Largeur','Longueur','Hauteur']],porte:['Porte',['Largeur','Hauteur']],joue:['Joues (×2)',['Largeur']],marche:['Marche',['Largeur','Profondeur','Épaisseur']],bord:['Bordures d\'entourage',['Largeur','Hauteur']],soc:['Socle',['Largeur','Profondeur','Hauteur']],ste:['Stèle',['Largeur','Hauteur','Épaisseur']]};
 let DIM={};
 const MONO={complet:{tom:[100,210,12],soc:[96,28,16],ste:[85,90,8],fruit:[2.5]},double:{sem:[130,240,10],tom:[112,222,12],soc:[108,28,16],ste:[85,90,8],fruit:[2.5]},
   caveau:{cav:[120,240,72],porte:[80,72],joue:[20],marche:[126,34,8],tom:[126,246,10],soc:[116,28,16],ste:[85,90,8],fruit:[2.5]}};
@@ -503,7 +503,7 @@ function derive(){
   const set=(id,v)=>{const e=$(id);if(e)e.value=Math.round(v*10)/10;};
   if(DIM.tom&&DIM.retrait){DIM.retrait[0]=Math.min(15,Math.max(0,DIM.retrait[0]));DIM.tom[0]=Math.max(20,DIM.soc[0]-2*DIM.retrait[0]);set('d-tom-0',DIM.tom[0]);}
   if(DIM.cav&&!DIM.retrait&&DIM.tom){const F=faces();DIM.tom[0]=DIM.cav[0]+(F.g?3:0)+(F.d?3:0)+6;DIM.tom[1]=DIM.cav[1]+3+(F.ar?3:0)+6;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);}
-  if(DIM.cof&&DIM.tom){const c=DIM.cof;DIM.tom[0]=c[0]+(DIM.pd?6:4);DIM.tom[1]=DIM.pd?c[1]-DIM.pd[0]+6:c[1]+4;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);if(DIM.seuil){DIM.seuil[0]=DIM.cof[0]+4;set('d-seuil-0',DIM.seuil[0]);}}
+  if(DIM.cof&&DIM.tom){const c=DIM.cof;DIM.tom[0]=c[0]+(DIM.pd?6:4);const bb=DIM.bob?Math.max(DIM.bob[0],DIM.soc[1]+4):0;if(DIM.bob&&DIM.bob[0]!==bb){DIM.bob[0]=bb;set('d-bob-0',bb);}DIM.tom[1]=DIM.pd?c[1]-DIM.pd[0]-bb+3:c[1]-bb+2;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);if(DIM.seuil){DIM.seuil[0]=DIM.cof[0]+4;set('d-seuil-0',DIM.seuil[0]);}}
   if(DIM.marche){const F=faces();DIM.marche[0]=DIM.cav[0]+(F.g?3:0)+(F.d?3:0);set('d-marche-0',DIM.marche[0]);}
 }
 const FACES=[['f-gauche','Gauche'],['f-droite','Droite'],['f-arriere','Arrière']];
@@ -545,12 +545,17 @@ function build(){
       // prie-Dieu : dalle à hauteur du dessous de la tombale, même épaisseur, débord 3 cm devant et côtés
       slab(w+.06,d+.03,te,G,0,H-te,zr+(d+.03)/2,E);
       // tombale ouvrante : déborde 3 cm côtés/arrière, son nez repose 3 cm sur le prie-Dieu
-      slab(w+.06,zr-zb0+.06,te,G,0,H,(zb0-.03+zr+.03)/2,E);
+      // bobechon fixe à l'arrière (porte socle et stèle), tombale ouvrante devant
+      const bb=m('bob')[0],zt=zb0+bb;
+      slab(w+.06,bb+.03-.002,te,G,0,H,(zb0-.03+zt-.002)/2,E);
+      slab(w+.06,zr+.03-zt-.002,te,G,0,H,(zt+.002+zr+.03)/2,E);
       by=H+te;head=zb0-.03;target=.3+H*.5;
     }else{
       slab(sw0,.1+sdeb,se,A,0,0,zb1-.1+(.1+sdeb)/2,E);
       slab(w,L,H,G,0,0,(zb0+zb1)/2,'droit');
-      slab(w+.04,L+.04,te,G,0,H,(zb0+zb1)/2,E);
+      const bb=m('bob')[0],zt=zb0+bb;
+      slab(w+.04,bb+.02-.002,te,G,0,H,(zb0-.02+zt-.002)/2,E);   // bobechon
+      slab(w+.04,zb1+.02-zt-.002,te,G,0,H,(zt+.002+zb1+.02)/2,E); // tombale monolithique ouvrante
       by=H+te;head=zb0-.02;target=.3+H*.5;
     }
   }
@@ -636,7 +641,7 @@ function nomenclature(s){
     const te=D.tom[2],se=D.seuil[2];pc('Seuil',(D.pd?D.pd[0]:10)+D.seuil[1],D.seuil[0],se,a);
     if(D.pd){const d=D.pd[0];pc('Plaques de côté ×2',L-d,h,3,g,{...H,q:2});pc('Plaques de côté sous prie-Dieu ×2',d,h-te-se,3,g,{...H,q:2});pc('Façade',h-te-se,w,3,g,H);pc('Prie-Dieu',d+3,w+6,te,g);}
     else{pc('Plaques de côté ×2',L,h,3,g,{...H,q:2});pc('Plaque de façade',h,w,3,g,H);}
-    pc('Plaque arrière',h,w,3,g,H);}
+    pc('Plaque arrière',h,w,3,g,H);if(D.bob)pc('Bobechon',D.bob[0]+(D.pd?3:2),D.tom[0],D.tom[2],g);}
   if(D.tom)pc(s.mono||s.ens==='coffre'?'Tombale monolithique':s.ens==='priedieu'?'Tombale ouvrante':'Tombale',D.tom[1],D.tom[0],D.tom[2],g);
   if(D.bord){const L=(D.sem[1]-D.soc[1]-8),l=D.sem[0]-4;pc('Bordures (×4)',2*L+2*l,D.bord[0],D.bord[1],g);}
   if(D.cav){const[w,l,h]=D.cav,F=faces(),H={habillage:true};

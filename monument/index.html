@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composez votre monument · PRATS marbrerie</title>
+<meta name="claude:search" content="Configurateur 3D de monument funéraire en granit (Gris du Tarn, Rose de la Clarté, Porrino, Mass Blue, Labrador, Vert Tropical, Vert Olive, Noir d'Afrique, Noir Fin) sur mesure pour une marbrerie. Le visiteur tourne autour du monument en 3D, choisit l'ensemble (pleine terre, double niveau, entourage galets, monument sur caveau), la forme de la stèle, le façonnage des chants, le granit, l'inscription dorée et le symbole, avec une estimation du prix de gravure à la lettre et une demande de devis. Fond bleu marine et or.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Tinos:wght@400;700&family=PT+Sans+Narrow:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#14233c;--gold:#c9a24b;--bg:light-dark(#f6f3ec,#0e1626);--card:light-dark(#fff,#16233a);--ink:light-dark(#18202e,#eef0f4);--soft:light-dark(#5b6474,#a9b2c2);--line:light-dark(#e2ddd1,#26344d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#f3ead6;padding:20px 16px 16px;text-align:center;border-bottom:3px solid var(--gold)}
+header h1{font-size:clamp(28px,6vw,44px);color:#f3ead6}
+header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
+.wrap{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+.stage{background:var(--navy);border-radius:14px;overflow:hidden;border:1px solid #2c3f60}
+.view{position:relative;height:min(62vh,560px);background:linear-gradient(#a9c4de,#dfe6ec 55%,#e9e3d7)}
+#gl{width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#14233c;font-weight:600}
+.cams{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cams button{min-height:40px;padding:6px 12px;border:0;border-radius:20px;background:#14233cd9;color:#f3ead6;font-size:14px;cursor:pointer}
+.cams button[aria-pressed=true]{background:var(--gold);color:#14233c}
+.est{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:baseline;color:#e9e1cc;padding:10px 14px 4px}
+.est b{font-family:Cinzel,serif;font-size:26px;color:var(--gold)}
+.est small{color:#aab4c6;font-size:13px}
+.lines{display:grid;gap:2px;padding:0 14px 6px;color:#d9dfea;font-size:14px}
+.lines div{display:flex;justify-content:space-between;gap:10px}
+.lines small{color:#aab4c6;font-size:13px}
+.demo{margin:0 14px 8px;padding:6px 10px;border-radius:8px;background:#c9a24b33;color:#f3ead6;font-size:13px}
+.note{color:#aab4c6;font-size:13px;padding:0 14px 12px;margin:0}
+</style>
+<header>
+  <a href="../" style="display:inline-block;color:#c9a24b;text-decoration:none;font-weight:600;margin-bottom:8px">← PRATS marbrerie</a>
+  <h1>Composez votre monument</h1>
+  <p>Tournez autour du monument, choisissez la structure, le granit et l'inscription. Nous vous recontactons avec un devis précis.</p>
+</header>
+
+<main class="wrap">
+<section class="stage" aria-label="Aperçu 3D du monument">
+  <div class="view">
+    <canvas id="gl" aria-label="Monument en 3D, faites glisser pour tourner autour"></canvas>
+    <div id="load">Préparation du rendu 3D…</div>
+    <div class="cams">
+      <button type="button" data-cam="face">Face</button>
+      <button type="button" data-cam="tq" aria-pressed="true">Trois-quarts</button>
+      <button type="button" data-cam="cote">Côté</button>
+      <button type="button" data-cam="dessus">Dessus</button>
+      <button type="button" id="rot" aria-pressed="false">Rotation</button>
+    </div>
+  </div>
+  <div class="est" aria-live="polite">
+    <span>Estimation totale, posé et gravé<br><small id="poids"></small></span>
+    <b id="fourchette">—</b>
+  </div>
+  <div class="lines" id="lignes"></div>
+  <p class="demo" id="demo" hidden>Prix d'exemple : les tarifs réels de l'atelier restent à renseigner.</p>
+  <p class="note">Estimation TTC indicative, prix définitif au devis après visite du cimetière. Médaillon et accessoires en plus. Rendu d'illustration : le grain réel varie d'un bloc à l'autre.</p>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+.panel h2{font-size:21px;margin:0 0 12px}
+.panel h3{font-size:15px;margin:16px 0 8px}
+.panel+.panel{margin-top:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0}
+.opts span{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px;line-height:1.2}
+.opts input:checked+span{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.opts input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.opts svg{width:24px;height:28px;flex:none}
+.opts small{display:block;color:var(--soft);font-size:12px}
+.sw{width:34px;height:34px;border-radius:8px;border:1px solid #0003;flex:none;background-size:cover}
+.field{display:grid;gap:5px;margin-top:10px}
+.field label{font-size:14px;font-weight:600}
+.field input,.field textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field textarea{min-height:100px;resize:vertical}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.grid2{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.btn{min-height:48px;padding:10px 20px;border:0;border-radius:10px;background:var(--navy);color:#f3ead6;font-weight:600;cursor:pointer;border-bottom:3px solid var(--gold)}
+.dims{display:grid;gap:10px}
+.dim{border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dim legend{font-weight:600;font-size:15px;padding:0 4px}
+.dim label{display:grid;gap:3px;font-size:13px;color:var(--soft)}
+.dim span{display:flex;align-items:center;gap:4px;color:var(--ink);font-size:14px}
+.dim input.auto{background:transparent;border-style:dashed;color:var(--soft)}
+.dim input{width:100%;min-width:0;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.scroll{overflow-x:auto}
+.faces{margin-bottom:12px}
+.fgrid{display:grid;grid-template-columns:1fr minmax(90px,130px) 1fr;grid-template-areas:". ar ." "g p d" ". f .";gap:6px;align-items:center;justify-items:center;max-width:420px;margin:auto}
+.fgrid svg{width:100%;height:auto}
+.tog{position:relative;cursor:pointer}
+.tog input{position:absolute;opacity:0;inset:0}
+.tog span{display:block;text-align:center;min-width:96px;padding:8px 12px;border-radius:12px;border:1.5px dashed var(--line);background:var(--bg);font-weight:600;font-size:15px;line-height:1.2}
+.tog small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.tog input:checked+span{border:1.5px solid var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.tog input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.tog.fixe span{border:1.5px solid var(--gold);cursor:default}
+#nomen{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+#nomen th,#nomen td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#nomen td:nth-child(2){white-space:nowrap}
+#nomen td.n{text-align:right;font-variant-numeric:tabular-nums}
+#nomen tfoot td{font-weight:600;border:0}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#done{display:none;margin-top:14px;padding:14px;border-radius:10px;background:light-dark(#f3ecd9,#1f2c45);font-size:15px}
+#done pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;margin:8px 0 0}
+</style>
+<section>
+  <div class="panel">
+    <h2>1. Structure</h2>
+    <div class="opts" id="ensembles"></div>
+    <h3>Largeur</h3>
+    <div class="opts" id="placess"></div>
+    <label class="check"><input type="checkbox" id="mono"> Tombale monolithique (sans cadre)</label>
+    <p class="hint" style="margin-top:0">Une seule dalle sur toute la surface, en pleine terre comme sur caveau.</p>
+  </div>
+  <div class="panel">
+    <h2>Dimensions sur mesure</h2>
+    <div id="faces" class="faces" hidden>
+      <h3>Habillage du caveau</h3>
+      <p class="hint" style="margin:0 0 8px">Décochez un côté s'il est collé à un caveau voisin ou à un mur : il ne sera ni plaqué ni compté.</p>
+      <div class="fgrid">
+        <label class="tog" style="grid-area:ar"><input type="checkbox" id="f-arriere" checked><span>Arrière<small>Habillé</small></span></label>
+        <label class="tog" style="grid-area:g"><input type="checkbox" id="f-gauche" checked><span>Gauche<small>Habillé</small></span></label>
+        <svg id="fplan" viewBox="0 0 120 140" style="grid-area:p" aria-hidden="true"></svg>
+        <label class="tog" style="grid-area:d"><input type="checkbox" id="f-droite" checked><span>Droite<small>Habillé</small></span></label>
+        <div class="tog fixe" style="grid-area:f"><span>Façade<small>porte + joues</small></span></div>
+      </div>
+    </div>
+    <div id="dims" class="dims"></div>
+    <div class="row"><button type="button" class="btn alt" id="reset">Revenir aux cotes standard</button></div>
+    <h3>Liste des pièces</h3>
+    <div class="scroll"><table id="nomen"></table></div>
+  </div>
+  <div class="panel">
+    <h2>2. Stèle</h2>
+    <div class="opts" id="formes"></div>
+    <h3>Façonnage des chants</h3>
+    <div class="opts" id="chants"></div>
+    <p class="hint">Livre, double stèle, découpe sur mesure : sur demande.</p>
+  </div>
+  <div class="panel">
+    <h2>3. Granit</h2>
+    <div class="opts" id="granits"></div>
+    <h3>Semelle, socle et bandeaux</h3>
+    <div class="opts" id="accents"></div>
+  </div>
+  <div class="panel">
+    <h2>4. Inscription</h2>
+    <div class="field"><label for="titre">Nom principal (lettres de 4 à 5 cm)</label><input id="titre" maxlength="26" value="Famille MARTIN"></div>
+    <div class="field"><label for="texte">Autres lignes (lettres de 2,5 cm)</label><textarea id="texte" maxlength="180">Jean MARTIN 1938 – 2024
+Marie MARTIN 1941 – 2019</textarea></div>
+    <p class="hint">Exemple d'inscription, à remplacer par la vôtre. Une ligne par retour à la ligne, 6 lignes au plus.</p>
+    <h3>Style de lettres</h3>
+    <div class="opts" id="polices"></div>
+    <h3>Finition</h3>
+    <div class="opts" id="finitions"></div>
+  </div>
+  <div class="panel">
+    <h2>5. Symbole et photo</h2>
+    <div class="opts" id="symboles"></div>
+    <h3>Position du symbole</h3>
+    <div class="opts" id="positions"></div>
+    <label class="check"><input type="checkbox" id="medaillon"> Médaillon photo en porcelaine</label>
+    <p class="hint">Colombe, Vierge, rameau, dessin personnalisé : réalisés à la main sur demande.</p>
+  </div>
+  <div class="panel">
+    <h2>6. Travaux à prévoir</h2>
+    <label class="check"><input type="checkbox" id="t-caveau"> Caveau neuf, terrassement compris</label>
+    <div class="field" id="places-box" style="margin-left:32px;display:none"><label for="places">Nombre de places</label><input id="places" type="number" min="1" max="8" value="2" inputmode="numeric" style="max-width:120px"></div>
+    <label class="check"><input type="checkbox" id="t-fosse"> Fosse en pleine terre</label>
+    <label class="check"><input type="checkbox" id="t-depose"> Dépose de l'ancien monument</label>
+    <label class="check"><input type="checkbox" id="t-habillage"> Habillage granit d'un caveau existant</label>
+    <label class="check"><input type="checkbox" id="t-renov"> Nettoyage ou rénovation d'un monument existant</label>
+    <label class="check"><input type="checkbox" id="t-semelle"> Remplacement d'une semelle ou d'un seuil abîmé</label>
+    <label class="check"><input type="checkbox" id="t-gravure"> Gravure ou dorure sur un monument existant</label>
+    <p class="hint">Ces travaux sont chiffrés sur devis après visite au cimetière.</p>
+  </div>
+
+  <form class="panel" id="devis" name="configurateur" method="POST" data-netlify="true">
+    <input type="hidden" name="form-name" value="configurateur">
+    <input type="hidden" name="composition" id="composition">
+    <h2>7. Recevoir mon devis</h2>
+    <div class="grid2">
+      <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" required autocomplete="name"></div>
+      <div class="field"><label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="mail">E-mail</label><input id="mail" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="lieu">Commune du cimetière</label><input id="lieu" name="cimetiere"></div>
+    </div>
+    <div class="field"><label for="msg">Message</label><textarea id="msg" name="message" placeholder="Dimensions de la concession, caveau, monument existant à remplacer, symbole particulier…"></textarea></div>
+    <div class="row"><button class="btn" type="submit">Envoyer ma demande</button></div>
+    <div id="done" role="status"></div>
+    <p class="hint">Ou appelez directement le 07 61 91 36 25 · marbrerieprats@gmail.com</p>
+  </form>
+</section>
+</main>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Données ---------- */
+const TARIFS={or:{titre:14,lettre:12,symbole:90},peint:{titre:11,lettre:10,symbole:60}};
+const ENSEMBLES=[
+  {id:'complet',nom:'Pleine terre',d:'semelle + tombale'},
+  {id:'double',nom:'Double niveau',d:'deux semelles + tombale'},
+  {id:'entourage',nom:'Entourage galets',d:'cadre granit + galets'},
+  {id:'caveau',nom:'Monument sur caveau',d:'caveau habillé + tombale'},
+  {id:'priedieu',nom:'Coffre avec prie-Dieu',d:'ouverture par la tombale'},
+  {id:'coffre',nom:'Coffre monolithique',d:'ouverture par la tombale'},
+  {id:'seule',nom:'Stèle seule',d:'sur semelle'}
+];
+const PLACES=[{id:'1',nom:'1 place',d:'≈ 100 × 210 cm'},{id:'2',nom:'2 places',d:'≈ 145 × 210 cm'}];
+const CHANTS=[{id:'droit',nom:'Droit poli',d:'arête vive adoucie'},{id:'chanfrein',nom:'Chanfreiné',d:'biseau 1,5 cm'},{id:'arrondi',nom:'Arrondi',d:'quart de rond'}];
+const FORMES=[
+  {id:'vague',nom:'Vague'},{id:'droite',nom:'Droite'},{id:'cintree',nom:'Cintrée'},{id:'gendarme',nom:'Chapeau de gendarme'},
+  {id:'fronton',nom:'Fronton'},{id:'ogive',nom:'Ogive'},{id:'orientale',nom:'Orientale'},{id:'ronde',nom:'Ronde'},
+  {id:'coeur',nom:'Double cœur'},{id:'croissant',nom:'Croissant de lune'}
+];
+// Granits du nuancier Ateliers Vabre Granit (photos d'échantillons)
+const GRANITS=[
+  {id:'tarn',nom:'Gris du Tarn',t:'France · gris moucheté'},
+  {id:'clarte',nom:'Rose de la Clarté',t:'France · rose moucheté'},
+  {id:'porrino',nom:'Rose Porrino',t:'Espagne · rose clair'},
+  {id:'masblue',nom:'Mass Blue',t:'veiné bleu-lilas'},
+  {id:'labrador',nom:'Bleu Labrador',t:'éclats bleutés'},
+  {id:'verttropical',nom:'Vert Tropical',t:'vert nuancé'},
+  {id:'vertolive',nom:'Vert Olive',t:'vert profond'},
+  {id:'noirafrique',nom:"Noir d'Afrique",t:'noir moucheté'},
+  {id:'noirfin',nom:'Noir Fin',t:'noir uni'}
+];
+const ACCENTS=[{id:'meme',nom:'Même granit'},{id:'noirfin',nom:'Noir Fin'},{id:'noirafrique',nom:"Noir d'Afrique"},{id:'tarn',nom:'Gris du Tarn'}];
+const POLICES=[
+  {id:'classique',nom:'Classique',f:"Tinos, 'Times New Roman', serif",w:700},
+  {id:'romaine',nom:'Romaine',f:"Cinzel, Georgia, serif",w:600},
+  {id:'baton',nom:'Bâton',f:"'PT Sans Narrow', 'Arial Narrow', sans-serif",w:700}
+];
+const FINITIONS=[{id:'or',nom:'Dorées à la feuille'},{id:'blanc',nom:'Peintes blanc'},{id:'noirp',nom:'Peintes noir'}];
+const SYMBOLES=[{id:'aucun',nom:'Aucun'},{id:'croix',nom:'Croix'},{id:'croissant',nom:'Croissant et étoile'}];
+const POSITIONS=[{id:'gauche',nom:'À gauche'},{id:'centre',nom:'Au-dessus du nom'}];
+
+/* ---------- Formes de stèle (w, h en mètres) ---------- */
+function shapeOf(id,w,h){
+  const s=new THREE.Shape();let z={t:.86,b:.1,l:.09};
+  const M=(x,y)=>s.moveTo(x*w,y*h),Lt=(x,y)=>s.lineTo(x*w,y*h),Q=(a,b,x,y)=>s.quadraticCurveTo(a*w,b*h,x*w,y*h),C=(a,b,c,d,x,y)=>s.bezierCurveTo(a*w,b*h,c*w,d*h,x*w,y*h);
+  M(0,0);
+  switch(id){
+    case'droite':Lt(1,0);Lt(1,1);Lt(0,1);break;
+    case'cintree':Lt(1,0);Lt(1,.84);Q(.5,1.16,0,.84);z.t=.78;break;
+    case'vague':Lt(1,0);Lt(1,.86);C(.84,.86,.66,.84,.53,.9);C(.4,.96,.3,1,.17,1);C(.07,1,0,.97,0,.91);z.t=.76;break;
+    case'gendarme':Lt(1,0);Lt(1,.84);C(.7,.84,.6,1,.5,1);C(.4,1,.3,.84,0,.84);z.t=.77;break;
+    case'fronton':Lt(1,0);Lt(1,.88);Lt(.62,1);Lt(0,.9);z.t=.8;break;
+    case'ogive':Lt(1,0);Lt(1,.68);Q(1,.95,.5,1);Q(0,.95,0,.68);z.t=.66;break;
+    case'orientale':Lt(1,0);Lt(1,.72);Q(1,.86,.74,.88);Q(.56,.9,.5,1);Q(.44,.9,.26,.88);Q(0,.86,0,.72);z.t=.7;break;
+    case'ronde':{s.curves.length=0;const r=w/2,cy=h-r,dx=Math.sqrt(Math.max(r*r-cy*cy,0));s.moveTo(w/2-dx,0);s.lineTo(w/2+dx,0);const a0=Math.atan2(-cy,dx);s.absarc(w/2,cy,r,a0,Math.PI-a0,false);z={t:.74,b:.16,l:.17};break;}
+    case'coeur':s.curves.length=0;s.moveTo(.17*w,0);Lt(.83,0);C(.93,.24,1,.44,1,.65);C(1,.9,.82,1,.68,1);C(.58,1,.52,.95,.5,.87);C(.48,.95,.42,1,.32,1);C(.18,1,0,.9,0,.65);C(0,.44,.07,.24,.17,0);z={t:.74,b:.14,l:.15};break;
+  }
+  return{s,z};
+}
+// croissant : socle à flancs creusés + croissant
+function croissant(w,h){
+  const ph=.24*h,ped=new THREE.Shape();
+  ped.moveTo(0,0);ped.lineTo(w,0);ped.lineTo(w,.11*h);ped.quadraticCurveTo(.8*w,.11*h,.74*w,ph);ped.lineTo(.26*w,ph);ped.quadraticCurveTo(.2*w,.11*h,0,.11*h);ped.lineTo(0,0);
+  const r1=.37*h,c1={x:.47*w,y:ph-.03+r1},r2=.8*r1,c2={x:c1.x+.42*r1,y:c1.y+.3*r1};
+  const dx=c2.x-c1.x,dy=c2.y-c1.y,d=Math.hypot(dx,dy),a=(r1*r1-r2*r2+d*d)/(2*d),hh=Math.sqrt(r1*r1-a*a),px=c1.x+a*dx/d,py=c1.y+a*dy/d;
+  const P1={x:px+hh*dy/d,y:py-hh*dx/d},P2={x:px-hh*dy/d,y:py+hh*dx/d};
+  const top=P1.y>P2.y?P1:P2,bot=P1.y>P2.y?P2:P1;
+  const ang=(c,p)=>Math.atan2(p.y-c.y,p.x-c.x);
+  const cr=new THREE.Shape();cr.moveTo(top.x,top.y);
+  let aT=ang(c1,top),aB=ang(c1,bot);if(aB<aT)aB+=2*Math.PI;cr.absarc(c1.x,c1.y,r1,aT,aB,false);
+  let bT=ang(c2,top),bB=ang(c2,bot);if(bB<bT)bB+=2*Math.PI;cr.absarc(c2.x,c2.y,r2,bB,bT,true);
+  return{ped,cr,z:{t:.215,b:.03,l:.2}};
+}
+
+// double cœur type BOSQUE : base large à fond plat + grand cœur + petit cœur, en relief
+const COEUR_F=1.35; // largeur / hauteur de la stèle double cœur
+function doubleCoeur(w,h){
+  // cadre aux bonnes proportions, centré dans w×h
+  let fw=w,fh=w/COEUR_F;if(fh>h){fh=h;fw=h*COEUR_F;}const ox=(w-fw)/2;
+  const X=x=>ox+x*fw,Yh=y=>y*fh;
+  // cœur classique, proportions naturelles conservées : largeur imposée, haut aligné sur ytop
+  const heart=(x0,x1,ytop,deg)=>{
+    const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),pts=[];
+    for(let i=0;i<160;i++){const t=i/160*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);pts.push([x*c-y*sn,x*sn+y*c]);}
+    const XS=pts.map(p=>p[0]),YS=pts.map(p=>p[1]),mx=Math.min(...XS),Mx=Math.max(...XS),my=Math.min(...YS),My=Math.max(...YS);
+    const k=(x1-x0)*fw/(Mx-mx),top=Yh(ytop);
+    return new THREE.Shape(pts.map(([x,y])=>new THREE.Vector2(X(x0)+(x-mx)*k,top-(My-y)*k)));
+  };
+  const b=new THREE.Shape(),r=.11*fw;
+  b.moveTo(X(0),0);b.lineTo(X(1),0);b.lineTo(X(1),Yh(.26)-r);b.quadraticCurveTo(X(1),Yh(.26),X(1)-r,Yh(.26));
+  b.lineTo(X(0)+r,Yh(.3));b.quadraticCurveTo(X(0),Yh(.3),X(0),Yh(.3)-r);b.lineTo(X(0),0);
+  const zx=v=>(ox+v*fw)/w,zy=v=>v*fh/h;
+  return{base:b,big:heart(.0,.68,1,-4),small:heart(.48,1,.78,-16),
+    zBig:{t:zy(.82),b:zy(.36),l:zx(.08),r:1-zx(.6),medC:1},zSmall:{t:zy(.56),b:zy(.26),l:zx(.63),r:1-zx(.95)}};
+}
+/* ---------- Textures procédurales ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function noiseFn(seed){const r=rng(seed),g=new Float32Array(65536);for(let i=0;i<65536;i++)g[i]=r();
+  return(x,y,p)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,m=i=>((i%p)+p)%p&255,a=(i,j)=>g[m(j)*256+m(i)],u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+    const A=a(xi,yi),B=a(xi+1,yi),C=a(xi,yi+1),D=a(xi+1,yi+1);return A+(B-A)*u+(C-A)*v+(A-B-C+D)*u*v;};}
+const NZ=noiseFn(7);
+const fbm=(u,v,p,o)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*NZ(u*p,v*p,p);n+=a;a*=.5;p*=2;}return s/n;};
+const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const N=512,SPAN=.6;
+function grains(x,r,list){
+  list.forEach(([c,n,a,b])=>{x.fillStyle=c;for(let i=0;i<n;i++){const px=r()*N,py=r()*N,rx=a+r()*(b-a),ry=rx*(.5+r()*.6),ro=r()*Math.PI;
+    for(const ox of[-N,0,N])for(const oy of[-N,0,N]){const X=px+ox,Y=py+oy;if(X<-6||Y<-6||X>N+6||Y>N+6)continue;x.beginPath();x.ellipse(X,Y,rx,ry,ro,0,7);x.fill();}}});
+}
+function graniteCanvas(G){
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),r=rng(G.id.length*977+13);
+  const img=x.createImageData(N,N),d=img.data,B=hex(G.base);
+  const C1=G.c1&&hex(G.c1),C2=G.c2&&hex(G.c2);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const u=i/N,v=j/N,k=(j*N+i)*4;let col=[...B];
+    const lo=fbm(u,v,3,4)-.5;
+    if(G.kind==='vein'){
+      const n=fbm(u,v,3,6),n2=fbm(u+.5,v+.3,6,4),ph=Math.sin(2*Math.PI*(u*G.f[0]+v*G.f[1])+n*G.amp*3+n2*2),f2=fbm(u+.31,v+.17,8,3);
+      const light=(Math.max(0,ph)**7*.55+Math.max(0,n2-.55)*1.2)*(.5+f2),dark=Math.max(0,1-Math.abs(ph+.35)/.04)*(.2+f2)*.8;
+      for(let q=0;q<3;q++)col[q]=col[q]+(C1[q]-col[q])*light;for(let q=0;q<3;q++)col[q]=col[q]+(C2[q]-col[q])*Math.min(1,dark);
+    }
+    const amp=G.kind==='calc'?26:G.kind==='vein'?14:18;
+    for(let q=0;q<3;q++)d[k+q]=Math.max(0,Math.min(255,col[q]+lo*amp+(r()-.5)*10));d[k+3]=255;
+  }
+  x.putImageData(img,0,0);
+  if(G.kind==='mouch')grains(x,r,G.g);
+  if(G.kind==='vein')grains(x,r,[[G.gr+'88',4200,.5,1.5],[G.c2+'99',3800,.5,1.4],[G.c1+'77',2600,.8,2]]);
+  if(G.kind==='labr'){grains(x,r,[['#101216',3000,1,2.6],['#8b8f96',1600,.8,2]]);
+    for(let i=0;i<380;i++){const px=r()*N,py=r()*N,l=3+r()*9,a=r()*Math.PI;x.fillStyle=['#4f86c0cc','#6fa6d8bb','#3a6c9ecc','#9cc6e6aa'][i%4];x.save();x.translate(px,py);x.rotate(a);x.beginPath();x.moveTo(-l,0);x.lineTo(0,-l*.3);x.lineTo(l,0);x.lineTo(0,l*.3);x.fill();x.restore();}}
+  if(G.kind==='calc')grains(x,r,[['#c4b596',900,.6,1.6],['#e9e0cb',700,.8,2.4],['#b8a888',200,1.5,3]]);
+  return c;
+}
+const MATS={};
+const TL=new THREE.TextureLoader(),SPAN_W=1.15; // une texture = ~1,7 m de granit recomposé, sans motif répété // largeur réelle couverte par une photo d'échantillon (m)
+function mat(id){
+  if(MATS[id])return MATS[id];
+  const G=GRANITS.find(g=>g.id===id);G.thumb=`granits/${id}.jpg`;const big=`granits/grand/${id}.jpg`;
+  const t=TL.load(big);t.repeat.set(1/SPAN_W,1/SPAN_W);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const fonce={noirfin:1.15,noirafrique:.75,vertolive:.8,labrador:.8}[id]||.55;
+  return MATS[id]=new THREE.MeshPhysicalMaterial({map:t,roughness:.16,clearcoat:.75,clearcoatRoughness:.05,envMapIntensity:fonce,sheen:id==='noirfin'?.1:0,sheenColor:new THREE.Color(0x8a8f98),sheenRoughness:.5});
+}
+function simpleCanvas(base,draw,sz=512){const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,sz,sz);draw(x,rng(99),sz);return c;}
+
+/* ---------- Scène ---------- */
+const cv=$('gl');let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){$('load').textContent="Votre navigateur n'affiche pas la 3D. Remplissez quand même le formulaire, nous vous enverrons un visuel.";}
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.05,60);
+let ctl,root=new THREE.Group();scene.add(root);
+if(R){
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+  const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+  scene.fog=new THREE.Fog(0xdfe6ec,9,22);
+  scene.add(new THREE.HemisphereLight(0xe4edf6,0x8f8370,.55));
+  const sun=new THREE.DirectionalLight(0xfff3e2,2.3);sun.position.set(3.5,6,4);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-3.5,right:3.5,top:3.5,bottom:-3.5,near:1,far:16});sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;scene.add(sun);
+  // sol gravier
+  const gc=simpleCanvas('#c9c1b2',(x,r,s)=>{for(let i=0;i<9000;i++){const px=r()*s,py=r()*s,l=2+r()*6;x.fillStyle=['#ece7dd','#d8cfbf','#b9af9f','#a39887','#f3efe8'][i%5];x.beginPath();x.moveTo(px-l,py);x.lineTo(px-l*.3,py-l*.8);x.lineTo(px+l*.8,py-l*.4);x.lineTo(px+l,py+l*.5);x.lineTo(px,py+l*.8);x.fill();}});
+  const gt=new THREE.CanvasTexture(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(26,26);gt.colorSpace=THREE.SRGBColorSpace;gt.anisotropy=8;
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({map:gt,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  // mur de cimetière crépi + tuiles canal
+  const wc=simpleCanvas('#d9cfb9',(x,r,s)=>{for(let i=0;i<14000;i++){x.fillStyle=r()<.5?'#cbbfa6':'#e6ddca';x.fillRect(r()*s,r()*s,1+r()*2,1+r()*2);}for(let i=0;i<40;i++){x.fillStyle='#b9ab8f33';x.beginPath();x.ellipse(r()*s,r()*s,10+r()*40,6+r()*20,r()*3,0,7);x.fill();}},256);
+  const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(9,2.2);wt.colorSpace=THREE.SRGBColorSpace;
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(9,1.7,.3),new THREE.MeshStandardMaterial({map:wt,roughness:.95}));wall.position.set(0,.85,-2.05);wall.castShadow=wall.receiveShadow=true;scene.add(wall);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(9,.05,.36),new THREE.MeshStandardMaterial({color:0xcfc5b0,roughness:.95}));cap.position.set(0,1.725,-2.05);scene.add(cap);
+  const tg=new THREE.CylinderGeometry(.07,.08,.42,14,1,false,-Math.PI/2,Math.PI);tg.rotateX(Math.PI/2);
+  const tiles=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0xae5b3a,roughness:.8}),56),m4=new THREE.Matrix4();
+  for(let i=0;i<56;i++){m4.makeTranslation(-4.4+i*.16,1.75,-2.05);tiles.setMatrixAt(i,m4);}
+  tiles.castShadow=true;scene.add(tiles);
+  ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=1.3;ctl.maxDistance=8;ctl.maxPolarAngle=1.52;ctl.autoRotateSpeed=1.2;
+  new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);const a0=cam.aspect;cam.aspect=w/h;cam.updateProjectionMatrix();if(Math.abs(a0-cam.aspect)>.05)setCam(camK);}).observe(cv);
+  R.setAnimationLoop(()=>{ctl.update();R.render(scene,cam);});
+}
+const CAMS={face:[0,1.15,4.4],tq:[2.9,2,3.7],cote:[4.4,1.4,.2],dessus:[.01,5.6,1.4]};
+let target=.4;
+let camK='tq';function setCam(k){camK=k;const p=CAMS[k],f=Math.min(1.7,Math.max(.9,.95/cam.aspect));cam.position.set(p[0]*f,(p[1]-.55)*f+target,p[2]*f-.2*(f-1));ctl&&ctl.target.set(0,target,-.2);document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===k));}
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
+$('reset')&&0;$('rot').onclick=e=>{if(!ctl)return;ctl.autoRotate=!ctl.autoRotate;e.currentTarget.setAttribute('aria-pressed',ctl.autoRotate);};
+
+/* ---------- Géométrie ---------- */
+function bev(edge,h){const m=Math.min(h*.3,1);return edge==='chanfrein'?{s:Math.min(.014,m),t:Math.min(.014,m),n:1}:edge==='arrondi'?{s:Math.min(.016,m),t:Math.min(.016,m),n:5}:{s:.0025,t:.0025,n:1};}
+let blocRng=rng(42);
+function bloc(g){const uv=g.attributes.uv;if(!uv)return g;const ox=blocRng()*SPAN_W,oy=blocRng()*SPAN_W;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)+ox,uv.getY(i)+oy);return g;}
+const add=(o,p=root)=>{o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});p.add(o);return o;};
+// pièce horizontale : w (x) × l (z) × h (y), posée à y0, centrée (x,z)
+function slab(w,l,h,M,x,y0,z,edge){
+  const b=bev(edge,h),sh=new THREE.Shape(),W=w/2-b.s,Lh=l/2-b.s;
+  sh.moveTo(-W,-Lh);sh.lineTo(W,-Lh);sh.lineTo(W,Lh);sh.lineTo(-W,Lh);sh.lineTo(-W,-Lh);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:h-2*b.t,bevelEnabled:true,bevelSize:b.s,bevelThickness:b.t,bevelSegments:b.n,curveSegments:2});
+  g.rotateX(-Math.PI/2);g.translate(x,y0+b.t,z);bloc(g);return add(new THREE.Mesh(g,M));
+}
+// pièce verticale à partir d'une forme (plan x-y), épaisseur t, face avant vers +z
+function plaque(shape,t,M,edge){
+  const b=bev(edge,.08),g=new THREE.ExtrudeGeometry(shape,{depth:t-2*b.t,bevelEnabled:true,bevelSize:b.s*.8,bevelThickness:b.t,bevelSegments:b.n,curveSegments:40});bloc(g);
+  return new THREE.Mesh(g,M);
+}
+
+/* ---------- Gravure (texture) ---------- */
+function drawSym(x,id,cx,cy,S,col){
+  x.fillStyle=col;
+  if(id==='croix'){const a=S*.11;x.fillRect(cx-a/2,cy-S/2,a,S);x.fillRect(cx-S*.31,cy-S*.22,S*.62,a);}
+  if(id==='croissant'){
+    const o=document.createElement('canvas');o.width=o.height=Math.ceil(S*1.2);const y=o.getContext('2d'),c=o.width/2,r=S*.42;
+    y.fillStyle=col;y.beginPath();y.arc(c,c,r,0,7);y.fill();y.globalCompositeOperation='destination-out';y.beginPath();y.arc(c+r*.42,c-r*.2,r*.82,0,7);y.fill();y.globalCompositeOperation='source-over';
+    const sx=c+r*.48,sy=c-r*.02,R1=r*.3,R2=r*.12;y.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R2:R1;y.lineTo(sx+rr*Math.cos(a),sy+rr*Math.sin(a));}y.fill();
+    x.drawImage(o,cx-c,cy-c);
+  }
+}
+function gravure(s,w,h,Z){
+  const k=900,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');
+  const col=s.fin==='or'?'#e7c36c':s.fin==='blanc'?'#f4f2ec':'#121212',sh=s.fin==='noirp'?'rgba(255,255,255,.3)':'rgba(0,0,0,.65)';
+  const P=POLICES.find(p=>p.id===s.police),font=px=>`${P.w} ${px}px ${P.f}`;
+  let top=Z.t*h,bot=Z.b*h,xl=Z.l*w,xr=w-(Z.r??Z.l)*w,med=null;const items=[],sans=s.forme.id==='croissant';
+  const left=!sans&&!Z.medC&&(s.med||(s.sym!=='aucun'&&s.pos==='gauche'));
+  if(left){const cw=.21*w,cx=xl+cw/2;let y=top-.01;
+    if(s.sym!=='aucun'&&s.pos==='gauche'){items.push(['s',cx,y-.085,.17]);y-=.2;}
+    if(s.med)med={x:cx-w/2,y:y-.075};xl+=cw;}
+  if(!sans&&s.sym!=='aucun'&&s.pos==='centre'){items.push(['s',(xl+xr)/2,top-.07,.13]);top-=.16;}
+  const cx=(xl+xr)/2,tw=(xr-xl)*k*.95;x.textAlign='center';
+  let T=s.titre?.045:0,Lz=.026;const n=s.lignes.length,need=(T?T*2.3:0)+n*Lz*1.95;
+  if(need>top-bot&&need>0){const r=(top-bot)/need;T*=r;Lz*=r;}
+  const px=(t,cap)=>{let p=cap/.7*k;x.font=font(p);const m=x.measureText(t).width;return m>tw?p*tw/m:p;};
+  let y=top;
+  if(s.titre){y-=T*1.3;items.push(['t',s.titre,cx,y,px(s.titre,T)]);y-=T*.9;}
+  s.lignes.forEach(l=>{y-=Lz*1.95;items.push(['t',l,cx,y,px(l,Lz)]);});
+  if(Z.medC&&s.med)med={x:cx-w/2,y:y-.1};
+  for(const[dx,dy,c0]of[[3,3,sh],[0,0,col]])items.forEach(it=>{
+    if(it[0]==='t'){x.font=font(it[4]);x.fillStyle=c0;x.fillText(it[1],it[2]*k+dx,(h-it[3])*k+dy);}
+    else drawSym(x,s.sym,it[1]*k+dx,(h-it[2])*k+dy,it[3]*k,c0);
+  });
+  return{c,med};
+}
+function overlay(s,w,h,Z,z0){
+  const{c,med}=gravure(s,w,h,Z),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const or=s.fin==='or',m=new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.04,depthWrite:false,metalness:or?.75:0,roughness:or?.32:.6,emissive:or?0xffffff:0x000000,emissiveMap:or?t:null,emissiveIntensity:or?.32:0,polygonOffset:true,polygonOffsetFactor:-4});
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(0,h/2,z0+.0012);p.castShadow=false;return{p,med};
+}
+function medaillon(){
+  const g=new THREE.Group(),c=simpleCanvas('#e9dfcc',(x,r,s)=>{const gr=x.createRadialGradient(s/2,s*.4,10,s/2,s/2,s*.6);gr.addColorStop(0,'#e8dcc4');gr.addColorStop(1,'#a8957a');x.fillStyle=gr;x.fillRect(0,0,s,s);x.fillStyle='#6b5d4c';x.beginPath();x.arc(s/2,s*.4,s*.17,0,7);x.fill();x.beginPath();x.ellipse(s/2,s*.95,s*.34,s*.3,0,Math.PI,0);x.fill();},256);
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48),[new THREE.MeshStandardMaterial({color:0xc9a24b,metalness:1,roughness:.3}),new THREE.MeshPhysicalMaterial({map:tx,roughness:.1,clearcoat:1}),new THREE.MeshStandardMaterial({color:0x888888})]);
+  body.rotation.x=Math.PI/2;body.scale.set(.048,.006,.064);g.add(body);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.09,10,48),new THREE.MeshStandardMaterial({color:0xd4ae55,metalness:1,roughness:.25}));rim.scale.set(.05,.066,.05);rim.position.z=.004;g.add(rim);
+  return g;
+}
+
+/* ---------- Dimensions (cm) ---------- */
+const DEF={
+  complet:{sem:[100,210,10],soc:[96,28,16],tom:[90,165,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
+  double:{sem:[130,240,10],sem2:[112,222,10],soc:[108,28,16],tom:[102,175,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
+  entourage:{sem:[104,210,7],bord:[10,15],soc:[100,28,16],ste:[85,90,8],fruit:[2.5]},
+  caveau:{cav:[120,240,72],porte:[80,72],joue:[20],marche:[126,34,8],soc:[116,28,16],tom:[110,190,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
+  priedieu:{seuil:[108,30,6],cof:[96,205,40],pd:[32],tom:[102,179,8],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
+  coffre:{seuil:[106,25,6],cof:[96,205,35],tom:[100,209,10],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
+  seule:{sem:[112,60,8],soc:[90,28,16],ste:[85,90,8],fruit:[2.5]}
+};
+const AUTO={'tom-0':1,'marche-0':1,'tom-1':0,'seuil-0':1};
+const DLAB={sem:['Semelle',['Largeur','Longueur','Épaisseur']],sem2:['Semelle 2e niveau',['Largeur','Longueur','Épaisseur']],tom:['Tombale',['Largeur','Longueur','Épaisseur']],
+  fruit:['Fruit de la stèle',['Élargissement en haut, par côté']],cof:['Coffre (plaques)',['Largeur','Longueur','Hauteur']],pd:['Prie-Dieu',['Profondeur']],seuil:['Seuil (semelle devant)',['Largeur','Débord devant','Épaisseur']],retrait:['Retrait de la tombale',['Par côté (2 à 5 cm)']],cav:['Caveau (hors-sol)',['Largeur','Longueur','Hauteur']],porte:['Porte',['Largeur','Hauteur']],joue:['Joues (×2)',['Largeur']],marche:['Marche',['Largeur','Profondeur','Épaisseur']],bord:['Bordures d\'entourage',['Largeur','Hauteur']],soc:['Socle',['Largeur','Profondeur','Hauteur']],ste:['Stèle',['Largeur','Hauteur','Épaisseur']]};
+let DIM={};
+const MONO={complet:{tom:[100,210,12],soc:[96,28,16],ste:[85,90,8],fruit:[2.5]},double:{sem:[130,240,10],tom:[112,222,12],soc:[108,28,16],ste:[85,90,8],fruit:[2.5]},
+  caveau:{cav:[120,240,72],porte:[80,72],joue:[20],marche:[126,34,8],tom:[126,246,10],soc:[116,28,16],ste:[85,90,8],fruit:[2.5]}};
+const monoOK=e=>!!MONO[e];
+function defauts(ens,pl,mono){const m=mono&&MONO[ens],d=JSON.parse(JSON.stringify(m?MONO[ens]:DEF[ens]));AUTO['tom-1']=m&&ens==='caveau'?1:0;AUTO['tom-0']=m&&ens!=='caveau'?0:1;if(ens==='priedieu'||ens==='coffre'){AUTO['tom-0']=1;AUTO['tom-1']=1;}if(pl==='2'){['sem','sem2','tom','cav','porte','marche','cof','seuil'].forEach(k=>d[k]&&(d[k][0]+=45));d.ste[0]+=35;d.soc[0]+=45;}return d;}
+function dimsUI(){
+  $('dims').innerHTML=Object.entries(DIM).map(([k,v])=>`<fieldset class="dim"><legend>${DLAB[k][0]}</legend>${v.map((x,i)=>{const au=AUTO[k+'-'+i];return`<label>${DLAB[k][1][i]}${au?' (auto)':''}<span><input type="number" inputmode="numeric" min="0" max="400" step="1" id="d-${k}-${i}" value="${x}"${au?' readonly tabindex="-1" class="auto"':''}> cm</span></label>`;}).join('')}</fieldset>`).join('');
+}
+function lireDims(){
+  const old=JSON.parse(JSON.stringify(DIM));
+  for(const k in DIM)DIM[k]=DIM[k].map((x,i)=>{const v=parseFloat($(`d-${k}-${i}`)?.value);return v>0?v:x;});
+  if(DIM.cav){const W=DIM.cav[0];
+    if(DIM.porte[0]!==old.porte[0])DIM.joue[0]=Math.max(5,(W-DIM.porte[0])/2);
+    else DIM.porte[0]=Math.max(20,W-2*DIM.joue[0]);
+    DIM.porte[1]=Math.min(DIM.porte[1],DIM.cav[2]);
+    const set=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=Math.round(v*10)/10;};
+    set('d-porte-0',DIM.porte[0]);set('d-joue-0',DIM.joue[0]);set('d-porte-1',DIM.porte[1]);}
+  derive();
+}
+function derive(){
+  const set=(id,v)=>{const e=$(id);if(e)e.value=Math.round(v*10)/10;};
+  if(DIM.tom&&DIM.retrait){DIM.retrait[0]=Math.min(15,Math.max(0,DIM.retrait[0]));DIM.tom[0]=Math.max(20,DIM.soc[0]-2*DIM.retrait[0]);set('d-tom-0',DIM.tom[0]);}
+  if(DIM.cav&&!DIM.retrait&&DIM.tom){const F=faces();DIM.tom[0]=DIM.cav[0]+(F.g?3:0)+(F.d?3:0)+6;DIM.tom[1]=DIM.cav[1]+3+(F.ar?3:0)+6;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);}
+  if(DIM.cof&&DIM.tom){const c=DIM.cof;DIM.tom[0]=c[0]+(DIM.pd?6:4);DIM.tom[1]=DIM.pd?c[1]-DIM.pd[0]+6:c[1]+4;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);if(DIM.seuil){DIM.seuil[0]=DIM.cof[0]+4;set('d-seuil-0',DIM.seuil[0]);}}
+  if(DIM.marche){const F=faces();DIM.marche[0]=DIM.cav[0]+(F.g?3:0)+(F.d?3:0);set('d-marche-0',DIM.marche[0]);}
+}
+const FACES=[['f-gauche','Gauche'],['f-droite','Droite'],['f-arriere','Arrière']];
+const faces=()=>({g:$('f-gauche').checked,d:$('f-droite').checked,ar:$('f-arriere').checked});
+function plan(){
+  const F=faces(),on='#c9a24b',off='var(--soft)';
+  $('fplan').innerHTML=`<rect x="30" y="22" width="60" height="96" rx="3" fill="var(--bg)" stroke="var(--line)"/>
+  <line x1="30" y1="22" x2="30" y2="118" stroke="${F.g?on:off}" stroke-width="${F.g?6:2}" ${F.g?'':'stroke-dasharray="4 4"'}/>
+  <line x1="90" y1="22" x2="90" y2="118" stroke="${F.d?on:off}" stroke-width="${F.d?6:2}" ${F.d?'':'stroke-dasharray="4 4"'}/>
+  <line x1="30" y1="22" x2="90" y2="22" stroke="${F.ar?on:off}" stroke-width="${F.ar?6:2}" ${F.ar?'':'stroke-dasharray="4 4"'}/>
+  <line x1="30" y1="118" x2="90" y2="118" stroke="${on}" stroke-width="6"/>
+  <rect x="38" y="122" width="44" height="12" rx="2" fill="none" stroke="var(--soft)"/>
+  <text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--soft)">caveau</text>`;
+  FACES.forEach(([id])=>{$(id).closest('label').querySelector('small').textContent=$(id).checked?'Habillé':'Non habillé';});
+}
+
+/* ---------- Construction du monument ---------- */
+const brass=new THREE.MeshStandardMaterial({color:0xc9a24b,metalness:1,roughness:.3}),bronze=new THREE.MeshStandardMaterial({color:0x7d6440,metalness:1,roughness:.42}),joint=new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:.9});
+const beton=(()=>{const c=simpleCanvas('#bdb7ab',(x,r,sz)=>{for(let i=0;i<9000;i++){x.fillStyle=['#a9a397','#cdc8bd','#9c968b','#d8d3c8'][i%4];x.fillRect(r()*sz,r()*sz,1+r()*2,1+r()*2);}},256),t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,roughness:.95});})();
+function clear(){root.traverse(o=>{if(o.isMesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!Object.values(MATS).includes(m)&&![brass,bronze,joint,beton].includes(m)){m.map&&!Object.values(MATS).some(M=>M.map===m.map)&&m.map.dispose();m.dispose();}});}});root.clear();}
+function build(){
+  if(!R)return;clear();blocRng=rng(42);
+  const s=etat(),G=mat(s.granit),A=s.accent==='meme'?G:mat(s.accent),E=s.chant,m=k=>DIM[k].map(v=>v/100);
+  const [sw,sh,th]=m('ste'),[cW,cD,cH]=m('soc'),cro=s.forme.id==='croissant';
+  let by=0,head=-1.05;target=.4;
+  const tombale=(y,front)=>{const[tw,tl,te]=m('tom');slab(tw,tl,te,G,0,y,front+.018+tl/2,E);};
+  if(s.ens==='priedieu'||s.ens==='coffre'){
+    const[sw0,sdeb,se]=m('seuil'),[w,L,H]=m('cof'),te=m('tom')[2],zb0=-L/2-.15,zb1=zb0+L;
+    const jm=new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:.9});
+    const joint=(x,y,z,hh,ww,dd)=>{const j=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),jm);j.position.set(x,y,z);add(j);};
+    if(s.ens==='priedieu'){
+      const[d]=m('pd'),zr=zb1-d;
+      // seuil : sous le prie-Dieu, déborde devant et sur les côtés
+      slab(sw0,d+sdeb,se,A,0,0,zr+(d+sdeb)/2,E);
+      // coffre en plaques : partie haute posée au sol, partie prie-Dieu posée sur le seuil
+      // coffre : plaques d'une seule pièce avec encoche pour le prie-Dieu (pas de joint)
+      const pr=new THREE.Shape();pr.moveTo(zb0,0);pr.lineTo(zr,0);pr.lineTo(zr,se);pr.lineTo(zb1,se);pr.lineTo(zb1,H-te);pr.lineTo(zr,H-te);pr.lineTo(zr,H);pr.lineTo(zb0,H);pr.lineTo(zb0,0);
+      const cg=new THREE.ExtrudeGeometry(pr,{depth:w,bevelEnabled:false});cg.rotateY(-Math.PI/2);cg.translate(w/2,0,0);bloc(cg);add(new THREE.Mesh(cg,G));
+      // prie-Dieu : dalle à hauteur du dessous de la tombale, même épaisseur, débord 3 cm devant et côtés
+      slab(w+.06,d+.03,te,G,0,H-te,zr+(d+.03)/2,E);
+      // tombale ouvrante : déborde 3 cm côtés/arrière, son nez repose 3 cm sur le prie-Dieu
+      slab(w+.06,zr-zb0+.06,te,G,0,H,(zb0-.03+zr+.03)/2,E);
+      by=H+te;head=zb0-.03;target=.3+H*.5;
+    }else{
+      slab(sw0,.1+sdeb,se,A,0,0,zb1-.1+(.1+sdeb)/2,E);
+      slab(w,L,H,G,0,0,(zb0+zb1)/2,'droit');
+      slab(w+.04,L+.04,te,G,0,H,(zb0+zb1)/2,E);
+      by=H+te;head=zb0-.02;target=.3+H*.5;
+    }
+  }
+  else if(s.ens==='complet'&&s.mono){const[w,l,e]=m('tom');slab(w,l,e,G,0,0,0,E);by=e;head=-l/2;}
+  else if(s.ens==='double'&&s.mono){const[w,l,e]=m('sem'),[w2,l2,e2]=m('tom');slab(w,l,e,A,0,0,0,E);slab(w2,l2,e2,G,0,e,0,E);by=e+e2;head=-l2/2;}
+  else if(s.ens==='complet'){const[w,l,e]=m('sem');slab(w,l,e,A,0,0,0,E);by=e;head=-l/2;tombale(by,head+.04+cD);}
+  else if(s.ens==='double'){const[w,l,e]=m('sem'),[w2,l2,e2]=m('sem2');slab(w,l,e,A,0,e*0,0,E);slab(w2,l2,e2,G,0,e,0,E);by=e+e2;head=-l2/2;tombale(by,head+.04+cD);}
+  else if(s.ens==='entourage'){
+    const[w,l,e]=m('sem'),[bw,bh]=m('bord');slab(w,l,e,A,0,0,0,E);by=e;head=-l/2;
+    const z0=head+.04+cD+.02,z1=l/2-.02,iw=w-.04;
+    slab(bw,z1-z0,bh,G,-iw/2+bw/2,by,(z0+z1)/2,E);slab(bw,z1-z0,bh,G,iw/2-bw/2,by,(z0+z1)/2,E);
+    slab(iw-2*bw,bw,bh,G,0,by,z1-bw/2,E);slab(iw-2*bw,bw,bh,G,0,by,z0+bw/2,E);
+    const gx=iw/2-bw-.01,gz0=z0+bw+.01,gz1=z1-bw-.01,n=Math.max(20,Math.round(160*(2*gx)*(gz1-gz0)/.9*2)),geo=new THREE.SphereGeometry(1,12,8);
+    const im=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.55}),n),r=rng(5),m4=new THREE.Matrix4(),qq=new THREE.Quaternion(),col=new THREE.Color();
+    for(let i=0;i<n;i++){const sx=.022+r()*.022;qq.setFromEuler(new THREE.Euler(r()*.4,r()*6,r()*.4));m4.compose(new THREE.Vector3((r()*2-1)*Math.max(0,gx-sx),by+.02+r()*Math.min(.06,bh*.4),gz0+sx+r()*Math.max(0,gz1-gz0-2*sx)),qq,new THREE.Vector3(sx,sx*(.55+r()*.25),sx*(1+r()*.5)));im.setMatrixAt(i,m4);im.setColorAt(i,col.set(['#f4f1ea','#e6dfd2','#fbfaf6','#d9cdb9'][i%4]));}
+    add(im);
+  }
+  else if(s.ens==='caveau'){
+    const[cw,cl,ch]=m('cav'),[pW,pH]=m('porte'),[jW]=m('joue'),[mW,mD,mE]=m('marche'),hb=.03,fz=cl/2,F=faces(),J=s.accent==='meme'?G:A;
+    target=.4+ch*.45;head=-cl/2;
+    slab(cw,cl,ch,beton,0,0,0,'droit');
+    slab(pW,hb,pH,G,0,0,fz+hb/2,'droit');
+    if(ch-pH>.01)slab(pW,hb,ch-pH,G,0,pH,fz+hb/2,'droit');
+    [-1,1].forEach(sg=>slab(jW,hb,ch,J,sg*(pW/2+jW/2),0,fz+hb/2,'droit'));
+    const jz=fz+hb+.001;[-pW/2,pW/2].forEach(xx=>{const j=new THREE.Mesh(new THREE.BoxGeometry(.004,ch,.003),joint);j.position.set(xx,ch/2,jz);add(j);});
+    if(ch-pH>.01){const j=new THREE.Mesh(new THREE.BoxGeometry(pW,.004,.003),joint);j.position.set(0,pH,jz);add(j);}
+    const z0=-cl/2-(F.ar?hb:0),z1=fz+hb;
+    if(F.g)slab(hb,z1-z0,ch,G,-cw/2-hb/2,0,(z0+z1)/2,'droit');
+    if(F.d)slab(hb,z1-z0,ch,G,cw/2+hb/2,0,(z0+z1)/2,'droit');
+    if(F.ar)slab(cw,hb,ch,G,0,0,-cl/2-hb/2,'droit');
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>{const ro=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,.012,20),brass);ro.rotation.x=Math.PI/2;ro.position.set(a*(pW/2-.05),pH/2+b*(pH/2-.07),jz+.005);add(ro);});
+    if(pH>.3){const ay=pH-.17,att=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.03,20),bronze);att.rotation.x=Math.PI/2;att.position.set(0,ay,jz+.014);add(att);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.065,.013,14,40),bronze);ring.scale.set(1,1.15,1);ring.position.set(0,ay-.075,jz+.02);ring.rotation.x=-.15;add(ring);}
+    slab(mW,mD,mE,A,0,0,z1+mD/2,E);
+    const tw=cw+(F.g?hb:0)+(F.d?hb:0)+.06,tl=z1-z0+.06;
+    if(s.mono){const te=m('tom')[2];slab(tw,tl,te,G,((F.d?hb:0)-(F.g?hb:0))/2,ch,(z0+z1)/2,E);by=ch+te;head=z0-.03;}
+    else{slab(tw,tl,.07,G,((F.d?hb:0)-(F.g?hb:0))/2,ch,(z0+z1)/2,E);by=ch+.07;head=z0-.03;tombale(by,head+.04+cD);}
+  }
+  else{const[w,l,e]=m('sem');slab(w,l,e,A,0,0,-1.05+l/2,E);by=e;head=-1.05;}
+  const zH=head+.04+cD/2;
+  let sy=by+cH;
+  if(cro){const tiers=[[cW+.14,cD+.14,cH*.38],[cW+.06,cD+.06,cH*.33],[cW,cD,cH*.29]];let y=by;tiers.forEach(([w,d,hh])=>{slab(w,d,hh,A,0,y,zH,E);y+=hh;});sy=y;}
+  else slab(cW,cD,cH,A,0,by,zH,E);
+  const g=new THREE.Group();g.position.set(-sw/2,sy,zH-Math.max(0,cD/2-th/2-.04));
+  const z0=th/2,bt=bev(E,th).t;let Z;
+  if(cro){const C=croissant(sw,sh);Z=C.z;const a=plaque(C.ped,th,G,E),b=plaque(C.cr,th*.9,G,E);a.geometry.translate(0,0,-th/2+bt);b.geometry.translate(0,0,-th*.45+bt);g.add(a,b);}
+  else if(s.forme.id==='coeur'){
+    const D2=doubleCoeur(sw,sh),dz=[0,.009,.018];
+    [[D2.base,th],[D2.small,th+dz[1]],[D2.big,th+dz[2]]].forEach(([sp,t])=>{const mm=plaque(sp,t,G,E);mm.geometry.translate(0,0,-th/2+bt);g.add(mm);});
+    const s1={...s,lignes:[]},s2={...s,titre:'',sym:'aucun',med:false};
+    const o1=overlay(s1,sw,sh,D2.zBig,z0+dz[2]);o1.p.position.x=sw/2;g.add(o1.p);
+    if(o1.med){const md=medaillon();md.position.set(sw/2+o1.med.x,o1.med.y,z0+dz[2]+.003);g.add(md);}
+    if(s.lignes.length){const o2=overlay(s2,sw,sh,D2.zSmall,z0+dz[1]);o2.p.position.x=sw/2;g.add(o2.p);}
+    add(g);return;
+  }
+  else{const S=shapeOf(s.forme.id,sw,sh);Z=S.z;const mm=plaque(S.s,th,G,E);mm.geometry.translate(0,0,-th/2+bt);
+    const fr=(DIM.fruit?.[0]||0)/100;if(fr){const P=mm.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);P.setX(i,x+(x-sw/2)/(sw/2)*fr*Math.max(0,y)/sh);}P.needsUpdate=true;mm.geometry.computeVertexNormals();}
+    g.add(mm);}
+  const ov=overlay(s,sw,sh,Z,z0);ov.p.position.x=sw/2;g.add(ov.p);
+  if(ov.med){const md=medaillon();md.position.set(sw/2+ov.med.x,ov.med.y,z0+.003);g.add(md);}
+  add(g);
+}
+
+/* ---------- Tarifs (HT) ---------- */
+// PRIX D'EXEMPLE À REMPLACER par les tarifs fournisseur de PRATS marbrerie
+const TARIF={
+  exemple:true,
+  m2:{tarn:200,clarte:230,porrino:190,masblue:300,labrador:420,verttropical:260,vertolive:280,noirafrique:330,noirfin:360}, // € HT le m² en 8 cm, prix fournisseur
+  decoupe:{droite:0,vague:60,cintree:60,gendarme:70,fronton:50,ogive:80,orientale:120,ronde:110,coeur:130,croissant:260}, // € HT façonnage stèle
+  chantMl:{droit:0,chanfrein:8,arrondi:12}, // € HT le mètre linéaire de chant façonné
+  transport:120, coef:1.6, // transport fournisseur HT, coefficient de vente
+  pose:{base:{priedieu:520,coffre:460,complet:350,double:450,entourage:300,caveau:600,seule:180},par100kg:14}, // pose HT
+  tva:.2, marge:.07 // fourchette affichée ± 7 %
+};
+const DENS={}; // kg/m³, granit 2700 par défaut
+function nomenclature(s){
+  const P=[],g=s.granit,a=s.accent==='meme'?s.granit:s.accent;
+  const pc=(nom,L,l,e,gr,extra={})=>P.push({nom,L,l,e,gr,...extra});
+  const D=DIM;
+  if(D.sem)pc('Semelle',D.sem[1],D.sem[0],D.sem[2],a);
+  if(D.sem2)pc('Semelle 2e niveau',D.sem2[1],D.sem2[0],D.sem2[2],g);
+  if(D.cof){const[w,L,h]=D.cof,H={habillage:true};
+    const te=D.tom[2],se=D.seuil[2];pc('Seuil',(D.pd?D.pd[0]:10)+D.seuil[1],D.seuil[0],se,a);
+    if(D.pd){const d=D.pd[0];pc('Plaques de côté ×2',L-d,h,3,g,{...H,q:2});pc('Plaques de côté sous prie-Dieu ×2',d,h-te-se,3,g,{...H,q:2});pc('Façade',h-te-se,w,3,g,H);pc('Prie-Dieu',d+3,w+6,te,g);}
+    else{pc('Plaques de côté ×2',L,h,3,g,{...H,q:2});pc('Plaque de façade',h,w,3,g,H);}
+    pc('Plaque arrière',h,w,3,g,H);}
+  if(D.tom)pc(s.mono||s.ens==='coffre'?'Tombale monolithique':s.ens==='priedieu'?'Tombale ouvrante':'Tombale',D.tom[1],D.tom[0],D.tom[2],g);
+  if(D.bord){const L=(D.sem[1]-D.soc[1]-8),l=D.sem[0]-4;pc('Bordures (×4)',2*L+2*l,D.bord[0],D.bord[1],g);}
+  if(D.cav){const[w,l,h]=D.cav,F=faces(),H={habillage:true};
+    pc('Porte',D.porte[1],D.porte[0],3,g,H);if(h-D.porte[1]>1)pc('Linteau',h-D.porte[1],D.porte[0],3,g,H);
+    pc('Joues ×2',h,D.joue[0],3,s.accent==='meme'?g:a,{...H,q:2});
+    if(F.g)pc('Côté gauche',l+3+(F.ar?3:0),h,3,g,H);if(F.d)pc('Côté droit',l+3+(F.ar?3:0),h,3,g,H);if(F.ar)pc('Arrière',w,h,3,g,H);
+    if(!s.mono)pc('Dessus de caveau',l+3+(F.ar?3:0)+6,w+(F.g?3:0)+(F.d?3:0)+6,7,g);pc('Marche',D.marche[1],D.marche[0],D.marche[2],a);}
+  if(s.forme.id==='croissant')pc('Socle 3 gradins',D.soc[1]+.1,D.soc[0]+.1,D.soc[2],a);else pc('Socle',D.soc[1],D.soc[0],D.soc[2],a);
+  const fr=s.forme.id==='croissant'?0:(D.fruit?.[0]||0);
+  pc('Stèle '+s.forme.nom.toLowerCase()+(fr?` (fruit ${fr} cm/côté, ${D.ste[0]+2*fr} cm en haut)`:''),D.ste[1],D.ste[0]+2*fr,D.ste[2],g,{stele:true});
+  P.forEach(p=>{const surf=p.L*p.l/1e4*(p.q||1),vol=surf*p.e/100,f=p.stele&&s.forme.id!=='droite'?.88:1;
+    p.surf=surf*f;p.kg=vol*f*(DENS[p.gr]||2700);
+    const per=p.habillage?0:2*(p.L+p.l)/100;
+    p.ht=(p.surf*TARIF.m2[p.gr]*Math.max(.55,p.e/8)+per*TARIF.chantMl[s.chant]+(p.stele?TARIF.decoupe[s.forme.id]||0:0));});
+  return P;
+}
+function total(s,grav){
+  const P=nomenclature(s),fourn=P.reduce((a,p)=>a+p.ht,0),kg=P.reduce((a,p)=>a+p.kg,0);
+  const monHT=fourn*TARIF.coef+TARIF.transport,poseHT=TARIF.pose.base[s.ens]+kg/100*TARIF.pose.par100kg;
+  const mon=monHT*(1+TARIF.tva),pose=poseHT*(1+TARIF.tva),tot=mon+pose+grav;
+  return{P,kg,mon,pose,tot};
+}
+/* ---------- Interface ---------- */
+const radios=(el,name,list,html,first)=>{$(el).innerHTML=list.map((o,i)=>`<label><input type="radio" id="${name}-${o.id}" name="${name}" value="${o.id}" ${i===first?'checked':''}><span>${html(o)}</span></label>`).join('')};
+const two=o=>`<span style="display:block;border:0;padding:0;min-height:0;background:none;box-shadow:none">${o.nom}<small>${o.d}</small></span>`;
+radios('ensembles','ensemble',ENSEMBLES,two,0);
+radios('placess','pl',PLACES,two,0);
+const icon=id=>{if(id==='coeur'){const D=doubleCoeur(22,26),pa=sp=>'M'+sp.getPoints(20).map(p=>`${p.x.toFixed(1)} ${(26-p.y).toFixed(1)}`).join('L')+'Z';return`<svg viewBox="-1 -1 24 28" aria-hidden="true">${[D.base,D.small,D.big].map((sp,i)=>`<path d="${pa(sp)}" fill="currentColor" opacity="${.35+i*.2}"/>`).join('')}</svg>`;}
+  if(id==='croissant')return'<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 28h18v-5c-3 0-4-1-4-3H7c0 2-1 3-4 3zM14 2a9 9 0 1 0 6 15 7 7 0 1 1-6-15z" fill="currentColor" opacity=".75"/></svg>';const S=shapeOf(id,22,26).s,pts=S.getPoints(24);return`<svg viewBox="-1 -1 24 28" aria-hidden="true"><path d="M${pts.map(p=>`${p.x.toFixed(1)} ${(26-p.y).toFixed(1)}`).join('L')}Z" fill="currentColor" opacity=".75"/></svg>`;};
+radios('formes','forme',FORMES,o=>icon(o.id)+o.nom,0);
+radios('chants','chant',CHANTS,two,1);
+const sw=o=>`<i class="sw" data-sw="${o.id}"></i><span style="display:block;border:0;padding:0;min-height:0;background:none;box-shadow:none">${o.nom}<small>${o.t}</small></span>`;
+radios('granits','granit',GRANITS,sw,0);
+radios('accents','accent',ACCENTS,o=>o.nom,0);
+radios('polices','police',POLICES,o=>`<span style="font-family:${o.f};font-weight:${o.w};font-size:17px;border:0;padding:0;min-height:0;background:none;box-shadow:none">${o.nom}</span>`,0);
+radios('finitions','finition',FINITIONS,o=>o.nom,0);
+radios('symboles','symbole',SYMBOLES,o=>o.nom,1);
+radios('positions','position',POSITIONS,o=>o.nom,0);
+
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const nom=(L,id)=>L.find(o=>o.id===id).nom;
+function etat(){return{
+  ens:val('ensemble'),pl:val('pl'),mono:$('mono').checked&&monoOK(val('ensemble')),forme:FORMES.find(f=>f.id===val('forme')),chant:val('chant'),granit:val('granit'),accent:val('accent'),
+  police:val('police'),fin:val('finition'),sym:val('symbole'),pos:val('position'),med:$('medaillon').checked,
+  titre:$('titre').value.trim(),lignes:$('texte').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6)};}
+const compte=x=>x.replace(/[^\p{L}\p{N}]/gu,'').length;
+const eur=x=>x.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function prix(s){
+  const t=TARIFS[s.fin==='or'?'or':'peint'],lt=compte(s.titre),ll=s.lignes.reduce((a,l)=>a+compte(l),0),sy=s.sym!=='aucun'&&s.forme.id!=='croissant'?t.symbole:0,grav=lt*t.titre+ll*t.lettre+sy;
+  const T=total(s,grav),r50=x=>Math.round(x/50)*50,lo=r50(T.tot*(1-TARIF.marge)),hi=r50(T.tot*(1+TARIF.marge));
+  $('fourchette').textContent=`${eur(lo)} – ${eur(hi)}`;
+  $('poids').textContent=`Poids total ≈ ${Math.round(T.kg).toLocaleString('fr-FR')} kg`;
+  $('lignes').innerHTML=[['Monument fourni',T.mon],['Pose',T.pose],[`Gravure (${lt+ll} lettres${sy?', symbole':''})`,grav]].map(([n,v])=>`<div><span>${n}</span><span>≈ ${eur(v)}</span></div>`).join('')+(s.med?'<div><small>Médaillon photo</small><small>sur devis</small></div>':'');
+  $('demo').hidden=!TARIF.exemple;
+  const f=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:2});
+  $('nomen').innerHTML=`<thead><tr><th>Pièce</th><th>Cotes (cm)</th><th class="n">Poids</th></tr></thead><tbody>${T.P.map(p=>`<tr><td>${esc(p.nom)}<br><small style="color:var(--soft)">${esc(nom(GRANITS,p.gr))}</small></td><td>${f(p.L)} × ${f(p.l)} × ${f(p.e)}</td><td class="n">${Math.round(p.kg)} kg</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${Math.round(T.kg)} kg</td></tr></tfoot>`;
+  return{total:grav,lt,ll,T,lo,hi};
+}
+const TRAVAUX=[['t-caveau','caveau neuf'],['t-fosse','fosse pleine terre'],['t-depose',"dépose de l'ancien monument"],['t-habillage','habillage granit du caveau'],['t-renov','nettoyage / rénovation'],['t-semelle','remplacement de semelle ou de seuil'],['t-gravure','gravure sur monument existant']];
+const travaux=()=>TRAVAUX.filter(([id])=>$(id).checked).map(([id,n])=>id==='t-caveau'?`${n} (${$('places').value||'?'} places)`:n);
+function resume(){
+  const s=etat(),p=prix(s);
+  return[`Structure : ${nom(ENSEMBLES,s.ens)}, ${nom(PLACES,s.pl)}${s.mono?', tombale monolithique':''}`,`Stèle : ${s.forme.nom}, chants ${nom(CHANTS,s.chant).toLowerCase()}`,
+    `Granit : ${nom(GRANITS,s.granit)}${s.accent!=='meme'?` (semelle/socle : ${nom(ACCENTS,s.accent)})`:''}`,`Lettres : ${nom(POLICES,s.police)}, ${nom(FINITIONS,s.fin).toLowerCase()}`,
+    `Symbole : ${nom(SYMBOLES,s.sym)}${s.sym!=='aucun'?' ('+nom(POSITIONS,s.pos).toLowerCase()+')':''}`,`Médaillon photo : ${s.med?'oui':'non'}`,
+    ...(s.ens==='caveau'?[`Habillage : façade${FACES.filter(([id])=>$(id).checked).map(([,n])=>', '+n.toLowerCase()).join('')}${FACES.some(([id])=>!$(id).checked)?' (non habillé : '+FACES.filter(([id])=>!$(id).checked).map(([,n])=>n.toLowerCase()).join(', ')+')':''}`]:[]),
+    `Travaux : ${travaux().join(', ')||'aucun'}`,`Nom : ${s.titre||'—'}`,`Autres lignes : ${s.lignes.join(' / ')||'—'}`,
+    `Gravure : ${eur(p.total)} TTC (${p.lt} lettres nom, ${p.ll} lettres)`,
+    `Pièces : `+p.T.P.map(x=>`${x.nom} ${x.L}×${x.l}×${x.e} cm`).join(' ; '),
+    `Poids total ≈ ${Math.round(p.T.kg)} kg`,
+    `Estimation affichée : ${eur(p.lo)} – ${eur(p.hi)} TTC${TARIF.exemple?' (prix d\'exemple)':''}`].join('\n');
+}
+let lastEns='',pending=0;
+let dimKey='',lastForme='';
+function maj(e){
+  $('places-box').style.display=$('t-caveau').checked?'grid':'none';
+  const s0=etat(),key=s0.ens+s0.pl+s0.mono;
+  $('mono').disabled=!monoOK(s0.ens);$('mono').closest('label').style.opacity=monoOK(s0.ens)?1:.45;
+  if(key!==dimKey){dimKey=key;DIM=defauts(s0.ens,s0.pl,s0.mono);dimsUI();derive();}else lireDims();
+  $('faces').hidden=s0.ens!=='caveau';plan();
+  if(s0.forme.id==='coeur'&&lastForme!=='coeur'&&DIM.soc){DIM.ste[0]=DIM.soc[0]-4;DIM.ste[1]=Math.round(DIM.ste[0]/COEUR_F);['0','1'].forEach(i=>$('d-ste-'+i)&&($('d-ste-'+i).value=DIM.ste[+i]));}
+  lastForme=s0.forme.id;
+  const s=etat();prix(s);
+  cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{build();if(s.ens!==lastEns){lastEns=s.ens;setCam(document.querySelector('[data-cam][aria-pressed=true]')?.dataset.cam||'tq');}});
+}
+document.addEventListener('input',e=>{if(!e.target.closest('#devis'))maj();});
+document.addEventListener('change',e=>{if(!e.target.closest('#devis'))maj();});
+
+$('reset').onclick=()=>{dimKey='';maj();};
+(async()=>{
+  try{await Promise.all(['700 40px Tinos','600 40px Cinzel',"700 40px 'PT Sans Narrow'"].map(f=>document.fonts.load(f)));}catch(_){}
+  if(R){setCam('tq');maj();$('load').remove();}
+  // vignettes de granit
+  for(const G of GRANITS){document.querySelectorAll(`[data-sw="${G.id}"]`).forEach(i=>i.style.backgroundImage=`url(granits/${G.id}.jpg)`);await new Promise(r=>setTimeout(r,0));}
+})();
+
+$('devis').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,r=resume(),box=$('done');$('composition').value=r;let ok=false;
+  if(/netlify\.app$|prats/i.test(location.hostname)){try{const res=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});ok=res.ok;}catch(_){}}
+  const corps=`${r}\n\nNom : ${f.nom.value}\nTéléphone : ${f.telephone.value}\nE-mail : ${f.email.value}\nCimetière : ${f.cimetiere.value}\n\n${f.message.value}`;
+  box.style.display='block';
+  box.innerHTML=ok?`<b>Merci, votre demande est bien envoyée.</b> Nous vous rappelons rapidement avec un devis.`
+    :`<b>Votre composition est prête.</b> Envoyez-la par e-mail à marbrerieprats@gmail.com ou appelez le 07 61 91 36 25.<div class="row"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:marbrerieprats@gmail.com?subject=${encodeURIComponent('Demande de devis monument')}&body=${encodeURIComponent(corps)}">Ouvrir mon e-mail</a><button type="button" class="btn alt" id="copier">Copier le texte</button></div><pre>${esc(corps)}</pre>`;
+  const c=$('copier');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(corps);c.textContent='Copié';}catch(_){c.textContent='Copie impossible';}};
+  if(ok)f.reset();
+});
+}
+</script>
+</body>
+</html>

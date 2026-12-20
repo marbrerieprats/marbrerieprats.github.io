@@ -1,0 +1,464 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRATS marbrerie</title>
+<meta name="claude:search" content="Site vitrine d'une marbrerie funéraire de Saint-Maximin-la-Sainte-Baume, active depuis 1986 : gravure à la lettre, dorure et redorure, pose de monuments. Contient une galerie de réalisations avant et après et un estimateur de prix qui calcule un devis indicatif à partir de l'inscription, avec un texte de demande à copier. Style sobre, pierre grise et or.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Concept : une inscription gravée dans la pierre. Gris granit et marbre pâle, l'or réservé à la dorure.
+   Une seule colonne de lecture, bandes pleine largeur, caractères romains en capitales pour le titre. */
+:root{
+  --bg:#eef0f2; --bg2:#e1e5e9; --card:#f8f9fa; --fg:#1b1f23; --muted:#555d66;
+  --line:#c6ccd2; --navy:#1d3347; --navy2:#2b4b66; --on-navy:#f2f5f8; --sage:#4a7563; --blue:#3a6b94; --terra:#a9553f; --gold-nav:#dcb865; --gold:#8a6821; --gold-fill:#b8923f; --on-gold:#17140c;
+  --hi:rgba(255,255,255,.75); --lo:rgba(0,0,0,.18);
+  --display:'Cinzel','Trajan Pro','Times New Roman',serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171a; --bg2:#1b1f23; --card:#20252a; --fg:#e8eaec; --muted:#9ba3ac;
+    --line:#363d44; --navy:#0f1b27; --navy2:#193044; --on-navy:#f2f5f8; --sage:#8dbba6; --blue:#86b4d9; --terra:#e08b73; --gold-nav:#dcb865; --gold:#d6b166; --gold-fill:#c9a24f; --on-gold:#17140c;
+    --hi:rgba(255,255,255,.08); --lo:rgba(0,0,0,.7); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171a; --bg2:#1b1f23; --card:#20252a; --fg:#e8eaec; --muted:#9ba3ac;
+  --line:#363d44; --navy:#0f1b27; --navy2:#193044; --on-navy:#f2f5f8; --sage:#8dbba6; --blue:#86b4d9; --terra:#e08b73; --gold-nav:#dcb865; --gold:#d6b166; --gold-fill:#c9a24f; --on-gold:#17140c;
+  --hi:rgba(255,255,255,.08); --lo:rgba(0,0,0,.7); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:30}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.5rem,4.5vw,2.1rem);text-transform:uppercase}
+h3{font-size:1.05rem;text-transform:uppercase}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
+
+/* en-tête */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--navy);border-bottom:2px solid var(--gold-fill)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:10px}
+.brand{color:var(--on-navy);display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;letter-spacing:.14em}
+.brand svg{width:22px;height:30px;flex:none}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{font-size:.85rem;text-decoration:none;color:rgba(242,245,248,.78);padding:4px 0}
+nav a:hover{color:var(--gold-nav)}
+
+/* hero */
+.hero{background:linear-gradient(165deg,var(--navy2),var(--navy));border-bottom:3px solid var(--gold-fill)}
+.hero .wrap{padding-block:clamp(48px,10vw,104px);display:grid;gap:22px}
+.hero h1{font-size:clamp(3rem,15vw,7.5rem);letter-spacing:.12em;line-height:1;color:var(--on-navy);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.hero .sub{font-family:var(--display);font-size:clamp(.95rem,3vw,1.25rem);letter-spacing:.18em;text-transform:uppercase;color:rgba(242,245,248,.75)}
+.rule{width:96px;height:3px;background:var(--gold-fill);border-radius:2px}
+.hero .lead{max-width:56ch;color:rgba(242,245,248,.85);font-size:1.05rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn{display:inline-block;font:600 .95rem var(--body);padding:12px 22px;border-radius:2px;text-decoration:none;border:1px solid var(--gold-fill);cursor:pointer}
+.btn.gold{background:var(--gold-fill);color:var(--on-gold)}
+.btn.line{background:transparent;color:var(--fg)}
+.btn:hover{filter:brightness(1.08)}
+
+section{padding-block:clamp(44px,8vw,80px)}
+section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.head{display:grid;gap:10px;margin-bottom:32px;max-width:62ch}
+.head p{color:var(--muted)}
+
+/* savoir-faire */
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px 40px}
+.service{border-top:2px solid var(--gold-fill);padding-top:16px;display:grid;gap:8px;align-content:start}
+.service p{color:var(--muted);font-size:.97rem}
+
+/* réalisations */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.shot{position:relative;aspect-ratio:4/3;max-width:100%;border:1px solid var(--line);overflow:hidden;
+  background:
+   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+   linear-gradient(150deg,var(--bg2),var(--line))}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shot{margin:0}
+.shot.split{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.shot.split>div{position:relative;overflow:hidden;min-width:0}
+.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.shot.video figcaption{top:0;bottom:auto;background:linear-gradient(rgba(10,12,14,.8),transparent);pointer-events:none}
+.shot .lab{position:absolute;top:10px;left:10px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg);color:var(--fg);padding:3px 8px;border:1px solid var(--line)}
+.shot figcaption{z-index:2}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,rgba(10,12,14,.78));color:#f1f2f3;display:grid;gap:2px}
+.shot b{font-family:var(--display);letter-spacing:.08em;font-size:.95rem;text-transform:uppercase}
+.shot span{font-size:.78rem;opacity:.8}
+.shot .soon{position:absolute;top:12px;right:12px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--gold-fill);color:var(--gold);padding:3px 8px;background:var(--bg)}
+
+/* estimateur */
+.est{display:none;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);padding:clamp(16px,4vw,28px);display:grid;gap:16px;min-width:0}
+label,.lbl{display:grid;gap:6px;font-size:.85rem;font-weight:600}
+label small,.lbl small{font-weight:400;color:var(--muted)}
+select,textarea,input[type=number]{width:100%;font:400 1rem var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:10px 12px}
+textarea{resize:vertical;min-height:64px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px}
+.lines{display:grid;gap:0;font-size:.92rem;margin:0;padding:0;list-style:none}
+.lines li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lines li span:first-child{color:var(--muted);min-width:0}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:var(--display);font-size:1.5rem;letter-spacing:.05em;padding-top:4px;font-variant-numeric:tabular-nums}
+.total strong{color:var(--gold)}
+.note{font-size:.8rem;color:var(--muted)}
+.tag{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#recap{font-size:.85rem;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#msg{font-size:.85rem;color:var(--gold);min-height:1.2em}
+
+/* contact */
+.contact{display:grid;gap:16px;max-width:62ch}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.phone{font:600 1.15rem var(--body);text-decoration:none;color:var(--fg);border-bottom:2px solid var(--gold-fill)}
+.mail code{font:600 1.15rem var(--body);user-select:all;overflow-wrap:anywhere}
+.mus{position:fixed;left:14px;bottom:90px;z-index:2147483000;background:var(--navy);color:var(--on-navy);border:1px solid var(--gold-nav);border-radius:999px;padding:10px 16px;font:600 .85rem var(--body,inherit);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+footer{border-top:3px solid var(--gold-fill);background:var(--navy);padding-block:24px;font-size:.82rem;color:rgba(242,245,248,.8)}
+footer .wrap{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+
+html.js .est{display:grid}
+.nojs{display:grid;gap:12px;max-width:62ch;background:var(--card);border:1px solid var(--line);padding:clamp(16px,4vw,28px)}
+html.js .nojs{display:none}
+.tarifs{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.tarifs th,.tarifs td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tarifs td:not(:first-child),.tarifs th:not(:first-child){text-align:right}
+.hero .eyebrow{color:var(--gold-nav)}
+.hero .btn.line{color:var(--on-navy)}
+.service{--c:var(--gold)}
+.service:nth-child(2){--c:var(--sage)}
+.service:nth-child(3){--c:var(--blue)}
+.service{border-top-color:var(--c)}
+.service h3{color:var(--c)}
+.shot .lab.before{border-left:4px solid var(--terra)}
+.shot .lab.after{border-left:4px solid var(--sage)}
+.panel{border-top:3px solid var(--blue)}
+section#savoir-faire{background:var(--bg)}
+section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg2))}
+/* atelier : vidéo à part, puis les étapes */
+.atelier-top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px 40px;align-items:center;margin-bottom:36px}
+.vid{margin:0;display:grid;gap:8px}
+.vid video{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;background:#000;border:1px solid var(--line)}
+.vid figcaption{font-size:.82rem;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 0 12px 14px;border-left:3px solid var(--gold);border-bottom:1px solid var(--line)}
+.steps b{display:block;font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:.95rem}
+.steps span{color:var(--muted);font-size:.92rem}
+@media (max-width:760px){.atelier-top{grid-template-columns:minmax(0,1fr)}.vid{max-width:320px}.est{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.brand small{font-size:.6em;font-weight:500;letter-spacing:.32em;color:var(--gold-nav);align-self:center}
+.hero h1.logo{margin:0;background:#f6f3ec;padding:clamp(14px,3.5vw,32px);border-bottom:3px solid var(--gold-fill);max-width:860px;font-size:0;line-height:0;letter-spacing:0;text-shadow:none}
+.hero h1.logo img{display:block;width:100%;height:auto}
+</style></head><body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#accueil" aria-label="PRATS marbrerie, accueil">
+      <span>PRATS</span><small>MARBRERIE</small>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#savoir-faire">Savoir-faire</a>
+      <a href="#realisations">Réalisations</a>
+      <a href="#atelier">Atelier</a>
+      <a href="#estimation">Estimation</a>
+      <a href="monument/">Composer mon monument</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="accueil">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Marbrerie funéraire · depuis 1986</p>
+      <h1 class="logo"><img src="img/logo-prats-fond.webp" width="1500" height="776" alt="PRATS marbrerie"></h1>
+      <p class="sub">Gravure · Dorure · Pose de monuments</p>
+      <div class="rule"></div>
+      <p class="lead">Chaque inscription est gravée lettre par lettre, puis dorée ou peinte à la main. Calculez dès maintenant le prix de la vôtre, puis envoyez votre demande de devis.</p>
+      <div class="cta">
+        <a class="btn gold" href="#estimation">Estimer ma gravure</a>
+        <a class="btn line" href="monument/">Composer mon monument en 3D</a>
+        <a class="btn line" href="#realisations">Voir les réalisations</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="savoir-faire">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Savoir-faire</p>
+        <h2>Un travail de la pierre, du début à la pose</h2>
+      </div>
+      <div class="services">
+        <div class="service">
+          <h3>Gravure</h3>
+          <p>Noms, dates, épitaphes et symboles gravés dans la pierre, facturés à la lettre. Inscription classique ou titre en grandes capitales.</p>
+        </div>
+        <div class="service">
+          <h3>Dorure et redorure</h3>
+          <p>Lettres dorées à l'or ou peintes. Les inscriptions ternies par les années retrouvent leur éclat : redorure, réchampi à la peinture.</p>
+        </div>
+        <div class="service">
+          <h3>Pose et marbrerie</h3>
+          <p>Pose de monuments, travaux de marbrerie, nettoyage et remise en état de sépultures, de la livraison de la pierre à la finition sur place.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="realisations" class="alt">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Réalisations</p>
+        <h2>Quelques travaux</h2>
+        <p>Des chantiers récents. D'autres photos arrivent bientôt.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot split">
+          <div><img src="img/guillec-avant.jpg" alt="Inscription gravée sur granit bleu, avant la dorure" style="object-position:50% 40%" loading="lazy"><span class="lab before">Avant</span></div>
+          <div><img src="img/guillec-apres.jpg" alt="La même inscription dorée à l'or" style="object-position:50% 40%" loading="lazy"><span class="lab after">Après</span></div>
+          <figcaption><b>Dorure à l'or</b><span>Lettres gravées, avant et après</span></figcaption>
+        </figure>
+        <figure class="shot split">
+          <div><img src="img/roubaud-avant.jpg" alt="Inscription ancienne sur pierre claire, avant réchampi" style="object-position:50% 55%" loading="lazy"><span class="lab before">Avant</span></div>
+          <div><img src="img/roubaud-apres.jpg" alt="La même inscription repeinte en noir" style="object-position:50% 55%" loading="lazy"><span class="lab after">Après</span></div>
+          <figcaption><b>Réchampi peinture</b><span>Inscription ravivée, avant et après</span></figcaption>
+        </figure>
+        <figure class="shot split">
+          <div><img src="img/dessin.jpg" alt="Dessin informatique d'une colombe et d'étoiles" style="object-position:50% 45%" loading="lazy"><span class="lab before">Dessin</span></div>
+          <div><img src="img/colombe.jpg" alt="Colombe et étoiles gravées sur granit rose, avec dorure" style="object-position:50% 45%" loading="lazy"><span class="lab after">Gravure</span></div>
+          <figcaption><b>Symbole gravé</b><span>Du dessin à la pierre</span></figcaption>
+        </figure>
+        <figure class="shot split">
+          <div><img src="img/avant.jpg" alt="Sépulture ancienne avant nettoyage" style="object-position:50% 45%" loading="lazy"><span class="lab before">Avant</span></div>
+          <div><img src="img/apres.jpg" alt="La même sépulture après nettoyage" style="object-position:50% 45%" loading="lazy"><span class="lab after">Après</span></div>
+          <figcaption><b>Nettoyage et rénovation</b><span>La même sépulture, avant et après</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/atelier-dorure.jpg" alt="Lettres gravées sur granit gris dorées à la feuille d'or, avec pinceaux et carnet de feuilles d'or" style="object-position:50% 62%" loading="lazy">
+          <figcaption><b>Gravure or</b><span>Lettres dorées à la feuille d'or</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/pose.jpg" alt="Camion avec grue posant une dalle de granit sur un caveau" style="object-position:50% 50%" loading="lazy">
+          <figcaption><b>Pose en cours</b><span>Dalle de granit posée à la grue</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="atelier">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">À l'atelier</p>
+        <h2>Du devis à la pose</h2>
+        <p>Les grandes étapes d'un monument, avec quelques moments pris sur le vif.</p>
+      </div>
+      <div class="atelier-top">
+        <figure class="vid">
+          <video controls playsinline preload="metadata" poster="img/atelier-poster.jpg" aria-label="Taille d'un bloc de granit gris à la meuleuse, au cimetière"><source src="img/atelier.mp4" type="video/mp4"></video>
+          <figcaption>Travail du granit sur place, à la meuleuse</figcaption>
+        </figure>
+        <ol class="steps">
+          <li><div><b>Devis sur place</b><span>Relevé des mesures au cimetière</span></div></li>
+          <li><div><b>Dessin</b><span>Croquis coté du monument</span></div></li>
+          <li><div><b>Traçage</b><span>Repères sur la pierre</span></div></li>
+          <li><div><b>Gravure</b><span>Pochoirs posés, motifs et lettres</span></div></li>
+          <li><div><b>Dorure ou peinture</b><span>Feuille d'or, réchampi</span></div></li>
+          <li><div><b>Pose</b><span>Dalle et monument posés sur place</span></div></li>
+        </ol>
+      </div>
+      <div class="gallery">
+        <figure class="shot">
+          <img src="img/devis.jpg" alt="Artisan accroupi devant une sépulture, carnet de devis à la main" style="object-position:50% 30%" loading="lazy">
+          <figcaption><b>Devis sur place</b><span>Relevé au cimetière</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/croquis.jpg" alt="Croquis coté d'un monument en granit vert, avec dimensions" style="object-position:50% 52%" loading="lazy">
+          <figcaption><b>Croquis coté</b><span>Le monument dessiné pour le devis</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/atelier-dessin.jpg" alt="Main dessinant un monument au feutre sur une table à dessin" style="object-position:50% 45%" loading="lazy">
+          <figcaption><b>Dessin à la main</b><span>Premiers traits du monument</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/atelier-trace.jpg" alt="Personne traçant des repères au stylo sur une plaque de pierre" style="object-position:50% 48%" loading="lazy">
+          <figcaption><b>Traçage sur la pierre</b><span>Mesures et repères avant la coupe</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/atelier-pochoirs.jpg" alt="Plaque de granit noir recouverte de pochoirs : silhouette, colombe, tortue, chien" style="object-position:50% 50%" loading="lazy">
+          <figcaption><b>Pochoirs posés</b><span>Avant la gravure sur granit noir</span></figcaption>
+        </figure>
+        <figure class="shot split">
+          <div><img src="img/atelier-pochoir-colombe.jpg" alt="Colombe tenant un rameau d'olivier sous pochoir sur une pierre claire" style="object-position:50% 50%" loading="lazy"><span class="lab before">Pochoir</span></div>
+          <div><img src="img/atelier-colombe-peinte.jpg" alt="La même colombe peinte en bordeaux sur la pierre" style="object-position:50% 50%" loading="lazy"><span class="lab after">Peinte</span></div>
+          <figcaption><b>Colombe gravée</b><span>Sous pochoir, puis peinte</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="estimation" class="alt">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Estimation en ligne</p>
+        <h2>Calculez le prix de votre inscription</h2>
+        <p>Écrivez le texte à graver, choisissez le type de travail : le prix se calcule à la lettre. Vous obtenez ensuite une demande prête à envoyer.</p>
+      </div>
+
+      <div class="nojs">
+        <h3>Tarifs à la lettre (TTC)</h3>
+        <p class="note">Le calculateur ne s'affiche pas sur ce navigateur. Ouvrez le site dans Safari, Chrome ou Firefox pour l'utiliser, ou voyez les tarifs ci-dessous.</p>
+        <table class="tarifs">
+          <tr><th>Travail</th><th>Texte 2,5 cm</th><th>Titre 4 à 5 cm</th></tr>
+          <tr><td>Gravée or</td><td>12 €</td><td>14 €</td></tr>
+          <tr><td>Gravée peinte</td><td>10 €</td><td>11 €</td></tr>
+          <tr><td>Redorure</td><td>10 €</td><td>12 €</td></tr>
+          <tr><td>Réchampi peinture</td><td>8 €</td><td>10 €</td></tr>
+        </table>
+        <table class="tarifs">
+          <tr><th>Symbole (30 cm)</th><th>Prix</th></tr>
+          <tr><td>Gravé or</td><td>90 €</td></tr>
+          <tr><td>Gravé peinture</td><td>60 €</td></tr>
+          <tr><td>Redorure or</td><td>70 €</td></tr>
+          <tr><td>Redorure peinture</td><td>50 €</td></tr>
+        </table>
+        <p class="note">Les espaces, points et tirets ne sont pas comptés. Pour un devis, appelez le 07 61 91 36 25.</p>
+      </div>
+
+      <div class="est">
+        <div class="panel">
+          <span class="tag">Exemple pré-rempli, à remplacer par votre texte</span>
+          <label>Type de travail
+            <select id="job">
+              <option value="or">Gravée or</option>
+              <option value="peinte">Gravée peinte</option>
+              <option value="redorer">Redorer</option>
+              <option value="rechampi">Réchampi peinture</option>
+            </select>
+          </label>
+          <label>Titre, en grandes lettres (4 à 5 cm)
+            <small>Par exemple le nom de famille</small>
+            <textarea id="titre" rows="2">FAMILLE DUPONT</textarea>
+          </label>
+          <label>Texte (lettres de 2,5 cm)
+            <small>Prénoms, dates, épitaphe</small>
+            <textarea id="texte" rows="3">Marie 1931 - 2019</textarea>
+          </label>
+          <div class="row">
+            <label>Symbole (30 cm)
+              <select id="sym">
+                <option value="0">Aucun</option>
+                <option value="90">Gravé or : 90 €</option>
+                <option value="60">Gravé peinture : 60 €</option>
+                <option value="70">Redorure or : 70 €</option>
+                <option value="50">Redorure peinture : 50 €</option>
+              </select>
+            </label>
+            <label>Nombre
+              <input id="symqty" type="number" min="1" max="20" value="1" inputmode="numeric">
+            </label>
+          </div>
+          <p class="note">Les espaces, points et tirets ne sont pas comptés. Les chiffres le sont.</p>
+        </div>
+
+        <div class="panel" aria-live="polite">
+          <h3>Votre estimation</h3>
+          <ul class="lines" id="lines"></ul>
+          <div class="total"><span>Total TTC</span><strong id="total">0 €</strong></div>
+          <p class="note">Estimation indicative, TVA 20 % comprise. Le devis définitif est établi après étude de votre demande.</p>
+          <label>Votre demande, prête à envoyer
+            <textarea id="recap" readonly></textarea>
+          </label>
+          <div class="actions">
+            <button class="btn gold" id="copy" type="button">Copier la demande</button>
+            <a class="btn line" id="mailto" href="#contact">Ouvrir dans ma messagerie</a>
+          </div>
+          <p id="msg" role="status"></p>
+          <p class="note">Si votre messagerie ne s'ouvre pas, copiez la demande et envoyez-la à l'adresse indiquée dans la section Contact.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <p class="eyebrow">Contact</p>
+        <h2>Parlons de votre projet</h2>
+        <p>Pour un devis, une redorure ou une pose, appelez-nous ou écrivez-nous en décrivant l'inscription souhaitée. Vous pouvez joindre une photo du monument existant.</p>
+        <p><strong>PRATS marbrerie</strong><br>Saint-Maximin-la-Sainte-Baume</p>
+        <div class="mail">
+          <a href="tel:+33761913625" class="phone" id="tel">07 61 91 36 25</a>
+        </div>
+        <div class="mail">
+          <code id="addr">marbrerieprats@gmail.com</code>
+          <button class="btn line" id="copyaddr" type="button">Copier l'adresse</button>
+        </div>
+        <p id="msg2" class="note" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© PRATS marbrerie · Saint-Maximin-la-Sainte-Baume</span>
+    <span>Prix TTC, indicatifs</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ADDR = 'marbrerieprats@gmail.com';
+  var P = { or:[12,14], peinte:[10,11], redorer:[10,12], rechampi:[8,10] };
+  var NAMES = { or:'Gravée or', peinte:'Gravée peinte', redorer:'Redorure', rechampi:'Réchampi peinture' };
+  var SYM = { '90':'Symbole gravé or', '60':'Symbole gravé peinture', '70':'Symbole redorure or', '50':'Symbole redorure peinture' };
+  var $ = function(id){ return document.getElementById(id); };
+  var eur = function(n){ return n.toLocaleString('fr-FR') + ' €'; };
+  var count = function(s){ return (s.match(/[A-Za-z0-9\u00C0-\u024F\u0152\u0153\u00E6\u00C6]/g) || []).length; };
+
+  function compute(){
+    var job = $('job').value, price = P[job];
+    var t = $('titre').value.trim(), x = $('texte').value.trim();
+    var nt = count(t), nx = count(x);
+    var sp = parseFloat($('sym').value) || 0;
+    var qty = Math.max(0, Math.min(20, parseInt($('symqty').value, 10) || 0));
+    var lines = [], total = 0, txt = [];
+    txt.push('Demande de devis - PRATS marbrerie', '', 'Travail : ' + NAMES[job]);
+    if (nt){ var a = nt * price[1]; total += a; lines.push(['Titre : ' + nt + ' lettres × ' + price[1] + ' €', a]); txt.push('Titre (4 à 5 cm) : « ' + t.replace(/\s*\n\s*/g,' / ') + ' » - ' + nt + ' lettres × ' + price[1] + ' € = ' + eur(a)); }
+    if (nx){ var b = nx * price[0]; total += b; lines.push(['Texte : ' + nx + ' lettres × ' + price[0] + ' €', b]); txt.push('Texte (2,5 cm) : « ' + x.replace(/\s*\n\s*/g,' / ') + ' » - ' + nx + ' lettres × ' + price[0] + ' € = ' + eur(b)); }
+    if (sp && qty){ var c = sp * qty; total += c; var nm = SYM[String(sp)] || 'Symbole'; lines.push([nm + ' × ' + qty, c]); txt.push(nm + ' (30 cm) × ' + qty + ' = ' + eur(c)); }
+    if (!lines.length){ lines.push(['Saisissez un texte pour calculer', 0]); }
+    txt.push('', 'Total estimé TTC : ' + eur(total), '', 'Mon nom et mon téléphone : ', 'Cimetière / lieu : ');
+    $('lines').innerHTML = lines.map(function(l){ return '<li><span>' + l[0].replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span><span>' + eur(l[1]) + '</span></li>'; }).join('');
+    $('total').textContent = eur(total);
+    var body = txt.join('\n');
+    $('recap').value = body;
+    $('mailto').href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent('Demande de devis') + '&body=' + encodeURIComponent(body);
+  }
+
+  function copy(text, el, ok){
+    function done(m){ el.textContent = m; setTimeout(function(){ el.textContent = ''; }, 4000); }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+        var r = document.execCommand('copy'); document.body.removeChild(ta);
+        done(r ? ok : 'Sélectionnez le texte et copiez-le à la main.');
+      } catch(e){ done('Sélectionnez le texte et copiez-le à la main.'); }
+    }
+    try { navigator.clipboard.writeText(text).then(function(){ done(ok); }, fallback); } catch(e){ fallback(); }
+  }
+
+  ['job','titre','texte','sym','symqty'].forEach(function(id){ $(id).addEventListener('input', compute); });
+  $('copy').addEventListener('click', function(){ copy($('recap').value, $('msg'), 'Demande copiée. Collez-la dans un e-mail.'); });
+  $('copyaddr').addEventListener('click', function(){ copy(ADDR, $('msg2'), 'Adresse copiée.'); });
+  compute();
+  document.documentElement.className += ' js';
+})();
+</script>
+<button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>
+<audio id="aud" src="img/ambiance.mp3" loop preload="auto"></audio>
+<script>(function(){var b=document.getElementById("mus"),a=document.getElementById("aud");if(!b||!a)return;a.volume=1;function on(){b.textContent="♪ Musique : on";b.setAttribute("aria-pressed","true")}function off(){b.textContent="♪ Musique";b.setAttribute("aria-pressed","false")}b.onclick=function(ev){if(Date.now()-t0<600){return}if(a.paused){a.muted=false;a.load();var p=a.play();if(p&&p.then){p.then(on,function(){b.textContent="Son bloqué : augmente le volume"})}else{on()}}else{a.pause();off()}};var started=false;var t0=0;function go(){if(started||!a.paused)return;t0=Date.now();a.play().then(function(){started=true;on();rm()},function(){})}var ev=["touchstart","pointerdown","click","keydown","scroll"];function rm(){ev.forEach(function(e){document.removeEventListener(e,go,true)})}ev.forEach(function(e){document.addEventListener(e,go,{capture:true,passive:true})});go();a.addEventListener("error",function(){b.textContent="Musique indisponible"})})();</script>
+</body></html>

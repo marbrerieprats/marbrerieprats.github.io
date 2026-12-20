@@ -133,7 +133,7 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
   <div class="panel">
     <h2>Dimensions sur mesure</h2>
     <div id="faces" class="faces" hidden>
-      <h3>Habillage du caveau</h3>
+      <h3>Plaquage des côtés</h3>
       <p class="hint" style="margin:0 0 8px">Décochez un côté s'il est collé à un caveau voisin ou à un mur : il ne sera ni plaqué ni compté.</p>
       <div class="fgrid">
         <label class="tog" style="grid-area:ar"><input type="checkbox" id="f-arriere" checked><span>Arrière<small>Habillé</small></span></label>
@@ -540,8 +540,12 @@ function build(){
       slab(sw0,d+sdeb,se,A,0,0,zr+(d+sdeb)/2,E);
       // coffre en plaques : partie haute posée au sol, partie prie-Dieu posée sur le seuil
       // coffre : plaques d'une seule pièce avec encoche pour le prie-Dieu (pas de joint)
-      const pr=new THREE.Shape();pr.moveTo(zb0,0);pr.lineTo(zr,0);pr.lineTo(zr,se);pr.lineTo(zb1,se);pr.lineTo(zb1,H-te);pr.lineTo(zr,H-te);pr.lineTo(zr,H);pr.lineTo(zb0,H);pr.lineTo(zb0,0);
-      const cg=new THREE.ExtrudeGeometry(pr,{depth:w,bevelEnabled:false});cg.rotateY(-Math.PI/2);cg.translate(w/2,0,0);bloc(cg);add(new THREE.Mesh(cg,G));
+      const prof=(z0,z1)=>{const q=new THREE.Shape();q.moveTo(z0,0);q.lineTo(zr,0);q.lineTo(zr,se);q.lineTo(z1,se);q.lineTo(z1,H-te);q.lineTo(zr,H-te);q.lineTo(zr,H);q.lineTo(z0,H);q.lineTo(z0,0);return q;},pr=prof(zb0,zb1);
+      const F=faces(),hb=.03;
+      const cg=new THREE.ExtrudeGeometry(prof(zb0+hb,zb1-hb),{depth:w-2*hb,bevelEnabled:false});cg.rotateY(-Math.PI/2);cg.translate(w/2-hb,0,0);add(new THREE.Mesh(cg,beton));
+      [[-1,F.g],[1,F.d]].forEach(([sg,on])=>{const pg=new THREE.ExtrudeGeometry(pr,{depth:hb,bevelEnabled:false});pg.rotateY(-Math.PI/2);pg.translate(sg>0?w/2:-w/2+hb,0,0);bloc(pg);add(new THREE.Mesh(pg,on?G:beton));});
+      slab(w-2*hb,.03,H-te-se,G,0,se,zb1-.015,'droit');
+      slab(w-2*hb,.03,H,F.ar?G:beton,0,0,zb0+.015,'droit');
       // prie-Dieu : dalle à hauteur du dessous de la tombale, même épaisseur, débord 3 cm devant et côtés
       slab(w+.06,d+.03,te,G,0,H-te,zr+(d+.03)/2,E);
       // tombale ouvrante : déborde 3 cm côtés/arrière, son nez repose 3 cm sur le prie-Dieu
@@ -552,7 +556,10 @@ function build(){
       by=H+te;head=zb0-.03;target=.3+H*.5;
     }else{
       slab(sw0,.1+sdeb,se,A,0,0,zb1-.1+(.1+sdeb)/2,E);
-      slab(w,L,H,G,0,0,(zb0+zb1)/2,'droit');
+      const F=faces(),hb=.03;
+      slab(w-2*hb,L-2*hb,H,beton,0,0,(zb0+zb1)/2,'droit');
+      slab(hb,L,H,F.g?G:beton,-w/2+hb/2,0,(zb0+zb1)/2,'droit');slab(hb,L,H,F.d?G:beton,w/2-hb/2,0,(zb0+zb1)/2,'droit');
+      slab(w-2*hb,hb,H,G,0,0,zb1-hb/2,'droit');slab(w-2*hb,hb,H,F.ar?G:beton,0,0,zb0+hb/2,'droit');
       const zt=zb0-.02+cD;
       slab(w+.04,cD,te+cH,A,0,H,zb0-.02+cD/2,E);bobZ=zb0-.02+cD/2;   // bobechon
       slab(w+.04,zb1+.02-zt-.002,te,G,0,H,(zt+.002+zb1+.02)/2,E); // tombale monolithique ouvrante
@@ -640,9 +647,10 @@ function nomenclature(s){
   if(D.sem2)pc('Semelle 2e niveau',D.sem2[1],D.sem2[0],D.sem2[2],g);
   if(D.cof){const[w,L,h]=D.cof,H={habillage:true};
     const te=D.tom[2],se=D.seuil[2];pc('Seuil',(D.pd?D.pd[0]:10)+D.seuil[1],D.seuil[0],se,a);
-    if(D.pd){const d=D.pd[0];pc('Plaques de côté ×2',L-d,h,3,g,{...H,q:2});pc('Plaques de côté sous prie-Dieu ×2',d,h-te-se,3,g,{...H,q:2});pc('Façade',h-te-se,w,3,g,H);pc('Prie-Dieu',d+3,w+6,te,g);}
-    else{pc('Plaques de côté ×2',L,h,3,g,{...H,q:2});pc('Plaque de façade',h,w,3,g,H);}
-    pc('Plaque arrière',h,w,3,g,H);pc('Bobechon',D.soc[1],D.soc[0],D.tom[2]+D.soc[2],a);}
+    const F=faces(),nc=(F.g?1:0)+(F.d?1:0),cs=nc===2?' ×2':F.g?' gauche':' droite';
+    if(D.pd){const d=D.pd[0];if(nc)pc('Plaque de côté avec encoche'+cs,L,h,3,g,{...H,q:nc});pc('Façade',h-te-se,w,3,g,H);pc('Prie-Dieu',d+3,w+6,te,g);}
+    else{if(nc)pc('Plaque de côté'+cs,L,h,3,g,{...H,q:nc});pc('Plaque de façade',h,w,3,g,H);}
+    if(F.ar)pc('Plaque arrière',h,w,3,g,H);pc('Bobechon',D.soc[1],D.soc[0],D.tom[2]+D.soc[2],a);}
   if(D.tom)pc(s.mono||s.ens==='coffre'?'Tombale monolithique':s.ens==='priedieu'?'Tombale ouvrante':'Tombale',D.tom[1],D.tom[0],D.tom[2],g);
   if(D.bord){const L=(D.sem[1]-D.soc[1]-8),l=D.sem[0]-4;pc('Bordures (×4)',2*L+2*l,D.bord[0],D.bord[1],g);}
   if(D.cav){const[w,l,h]=D.cav,F=faces(),H={habillage:true};
@@ -708,7 +716,7 @@ function resume(){
   return[`Structure : ${nom(ENSEMBLES,s.ens)}, ${nom(PLACES,s.pl)}${s.mono?', tombale monolithique':''}`,`Stèle : ${s.forme.nom}, chants ${nom(CHANTS,s.chant).toLowerCase()}`,
     `Granit : ${nom(GRANITS,s.granit)}${s.accent!=='meme'?` (semelle/socle : ${nom(ACCENTS,s.accent)})`:''}`,`Lettres : ${nom(POLICES,s.police)}, ${nom(FINITIONS,s.fin).toLowerCase()}`,
     `Symbole : ${nom(SYMBOLES,s.sym)}${s.sym!=='aucun'?' ('+nom(POSITIONS,s.pos).toLowerCase()+')':''}`,`Médaillon photo : ${s.med?'oui':'non'}`,
-    ...(s.ens==='caveau'?[`Habillage : façade${FACES.filter(([id])=>$(id).checked).map(([,n])=>', '+n.toLowerCase()).join('')}${FACES.some(([id])=>!$(id).checked)?' (non habillé : '+FACES.filter(([id])=>!$(id).checked).map(([,n])=>n.toLowerCase()).join(', ')+')':''}`]:[]),
+    ...(['caveau','priedieu','coffre'].includes(s.ens)?[`Habillage : façade${FACES.filter(([id])=>$(id).checked).map(([,n])=>', '+n.toLowerCase()).join('')}${FACES.some(([id])=>!$(id).checked)?' (non habillé : '+FACES.filter(([id])=>!$(id).checked).map(([,n])=>n.toLowerCase()).join(', ')+')':''}`]:[]),
     `Travaux : ${travaux().join(', ')||'aucun'}`,`Nom : ${s.titre||'—'}`,`Autres lignes : ${s.lignes.join(' / ')||'—'}`,
     `Gravure : ${eur(p.total)} TTC (${p.lt} lettres nom, ${p.ll} lettres)`,
     `Pièces : `+p.T.P.map(x=>`${x.nom} ${x.L}×${x.l}×${x.e} cm`).join(' ; '),
@@ -722,7 +730,7 @@ function maj(e){
   const s0=etat(),key=s0.ens+s0.pl+s0.mono;
   $('mono').disabled=!monoOK(s0.ens);$('mono').closest('label').style.opacity=monoOK(s0.ens)?1:.45;
   if(key!==dimKey){dimKey=key;DIM=defauts(s0.ens,s0.pl,s0.mono);dimsUI();derive();}else lireDims();
-  $('faces').hidden=s0.ens!=='caveau';plan();
+  $('faces').hidden=!['caveau','priedieu','coffre'].includes(s0.ens);plan();
   if(s0.forme.id==='coeur'&&lastForme!=='coeur'&&DIM.soc){DIM.ste[0]=DIM.soc[0]-4;DIM.ste[1]=Math.round(DIM.ste[0]/COEUR_F);['0','1'].forEach(i=>$('d-ste-'+i)&&($('d-ste-'+i).value=DIM.ste[+i]));}
   lastForme=s0.forme.id;
   const s=etat();prix(s);

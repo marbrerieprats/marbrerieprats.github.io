@@ -473,20 +473,20 @@ const DEF={
   double:{sem:[130,240,10],sem2:[112,222,10],soc:[108,28,16],tom:[102,175,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
   entourage:{sem:[104,210,7],bord:[10,15],soc:[100,28,16],ste:[85,90,8],fruit:[2.5]},
   caveau:{cav:[120,240,72],porte:[80,72],joue:[20],marche:[126,34,8],soc:[116,28,16],tom:[110,190,8],retrait:[3],ste:[85,90,8],fruit:[2.5]},
-  priedieu:{seuil:[108,30,6],cof:[96,205,40],pd:[32],bob:[35],tom:[102,141,8],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
-  coffre:{seuil:[106,25,6],cof:[96,205,35],bob:[35],tom:[100,172,10],soc:[96,25,15],ste:[85,90,8],fruit:[2.5]},
+  priedieu:{seuil:[108,30,6],cof:[96,205,40],pd:[32],tom:[102,144,8],soc:[102,30,12],ste:[85,90,8],fruit:[2.5]},
+  coffre:{seuil:[106,25,6],cof:[96,205,35],tom:[100,177,10],soc:[100,30,12],ste:[85,90,8],fruit:[2.5]},
   seule:{sem:[112,60,8],soc:[90,28,16],ste:[85,90,8],fruit:[2.5]}
 };
 const AUTO={'tom-0':1,'marche-0':1,'tom-1':0,'seuil-0':1};
 const DLAB={sem:['Semelle',['Largeur','Longueur','Épaisseur']],sem2:['Semelle 2e niveau',['Largeur','Longueur','Épaisseur']],tom:['Tombale',['Largeur','Longueur','Épaisseur']],
-  fruit:['Fruit de la stèle',['Élargissement en haut, par côté']],cof:['Coffre (plaques)',['Largeur','Longueur','Hauteur']],pd:['Prie-Dieu',['Profondeur']],bob:['Bobechon (sous socle et stèle)',['Profondeur']],seuil:['Seuil (semelle devant)',['Largeur','Débord devant','Épaisseur']],retrait:['Retrait de la tombale',['Par côté (2 à 5 cm)']],cav:['Caveau (hors-sol)',['Largeur','Longueur','Hauteur']],porte:['Porte',['Largeur','Hauteur']],joue:['Joues (×2)',['Largeur']],marche:['Marche',['Largeur','Profondeur','Épaisseur']],bord:['Bordures d\'entourage',['Largeur','Hauteur']],soc:['Socle',['Largeur','Profondeur','Hauteur']],ste:['Stèle',['Largeur','Hauteur','Épaisseur']]};
+  fruit:['Fruit de la stèle',['Élargissement en haut, par côté']],cof:['Coffre (plaques)',['Largeur','Longueur','Hauteur']],pd:['Prie-Dieu',['Profondeur']],seuil:['Seuil (semelle devant)',['Largeur','Débord devant','Épaisseur']],retrait:['Retrait de la tombale',['Par côté (2 à 5 cm)']],cav:['Caveau (hors-sol)',['Largeur','Longueur','Hauteur']],porte:['Porte',['Largeur','Hauteur']],joue:['Joues (×2)',['Largeur']],marche:['Marche',['Largeur','Profondeur','Épaisseur']],bord:['Bordures d\'entourage',['Largeur','Hauteur']],soc:['Socle',['Largeur','Profondeur','Hauteur']],ste:['Stèle',['Largeur','Hauteur','Épaisseur']]};
 let DIM={};
 const MONO={complet:{tom:[100,210,12],soc:[96,28,16],ste:[85,90,8],fruit:[2.5]},double:{sem:[130,240,10],tom:[112,222,12],soc:[108,28,16],ste:[85,90,8],fruit:[2.5]},
   caveau:{cav:[120,240,72],porte:[80,72],joue:[20],marche:[126,34,8],tom:[126,246,10],soc:[116,28,16],ste:[85,90,8],fruit:[2.5]}};
 const monoOK=e=>!!MONO[e];
 function defauts(ens,pl,mono){const m=mono&&MONO[ens],d=JSON.parse(JSON.stringify(m?MONO[ens]:DEF[ens]));AUTO['tom-1']=m&&ens==='caveau'?1:0;AUTO['tom-0']=m&&ens!=='caveau'?0:1;if(ens==='priedieu'||ens==='coffre'){AUTO['tom-0']=1;AUTO['tom-1']=1;}if(pl==='2'){['sem','sem2','tom','cav','porte','marche','cof','seuil'].forEach(k=>d[k]&&(d[k][0]+=45));d.ste[0]+=35;d.soc[0]+=45;}return d;}
 function dimsUI(){
-  $('dims').innerHTML=Object.entries(DIM).map(([k,v])=>`<fieldset class="dim"><legend>${DLAB[k][0]}</legend>${v.map((x,i)=>{const au=AUTO[k+'-'+i];return`<label>${DLAB[k][1][i]}${au?' (auto)':''}<span><input type="number" inputmode="numeric" min="0" max="400" step="1" id="d-${k}-${i}" value="${x}"${au?' readonly tabindex="-1" class="auto"':''}> cm</span></label>`;}).join('')}</fieldset>`).join('');
+  $('dims').innerHTML=Object.entries(DIM).map(([k,v])=>`<fieldset class="dim"><legend>${k==='soc'&&DIM.cof?'Bobechon (porte la stèle)':DLAB[k][0]}</legend>${v.map((x,i)=>{const au=AUTO[k+'-'+i]||(k==='soc'&&DIM.cof&&i===0);return`<label>${k==='soc'&&DIM.cof?['Largeur','Profondeur','Hauteur au-dessus de la tombale'][i]:DLAB[k][1][i]}${au?' (auto)':''}<span><input type="number" inputmode="numeric" min="0" max="400" step="1" id="d-${k}-${i}" value="${x}"${au?' readonly tabindex="-1" class="auto"':''}> cm</span></label>`;}).join('')}</fieldset>`).join('');
 }
 function lireDims(){
   const old=JSON.parse(JSON.stringify(DIM));
@@ -503,7 +503,7 @@ function derive(){
   const set=(id,v)=>{const e=$(id);if(e)e.value=Math.round(v*10)/10;};
   if(DIM.tom&&DIM.retrait){DIM.retrait[0]=Math.min(15,Math.max(0,DIM.retrait[0]));DIM.tom[0]=Math.max(20,DIM.soc[0]-2*DIM.retrait[0]);set('d-tom-0',DIM.tom[0]);}
   if(DIM.cav&&!DIM.retrait&&DIM.tom){const F=faces();DIM.tom[0]=DIM.cav[0]+(F.g?3:0)+(F.d?3:0)+6;DIM.tom[1]=DIM.cav[1]+3+(F.ar?3:0)+6;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);}
-  if(DIM.cof&&DIM.tom){const c=DIM.cof;DIM.tom[0]=c[0]+(DIM.pd?6:4);const bb=DIM.bob?Math.max(DIM.bob[0],DIM.soc[1]+4):0;if(DIM.bob&&DIM.bob[0]!==bb){DIM.bob[0]=bb;set('d-bob-0',bb);}DIM.tom[1]=DIM.pd?c[1]-DIM.pd[0]-bb+3:c[1]-bb+2;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);if(DIM.seuil){DIM.seuil[0]=DIM.cof[0]+4;set('d-seuil-0',DIM.seuil[0]);}}
+  if(DIM.cof&&DIM.tom){const c=DIM.cof;DIM.tom[0]=c[0]+(DIM.pd?6:4);const bb=DIM.soc[1];DIM.soc[0]=DIM.tom[0];set('d-soc-0',DIM.soc[0]);DIM.tom[1]=DIM.pd?c[1]-DIM.pd[0]-bb+3:c[1]-bb+2;set('d-tom-0',DIM.tom[0]);set('d-tom-1',DIM.tom[1]);if(DIM.seuil){DIM.seuil[0]=DIM.cof[0]+4;set('d-seuil-0',DIM.seuil[0]);}}
   if(DIM.marche){const F=faces();DIM.marche[0]=DIM.cav[0]+(F.g?3:0)+(F.d?3:0);set('d-marche-0',DIM.marche[0]);}
 }
 const FACES=[['f-gauche','Gauche'],['f-droite','Droite'],['f-arriere','Arrière']];
@@ -530,6 +530,7 @@ function build(){
   const [sw,sh,th]=m('ste'),[cW,cD,cH]=m('soc'),cro=s.forme.id==='croissant';
   let by=0,head=-1.05;target=.4;
   const tombale=(y,front)=>{const[tw,tl,te]=m('tom');slab(tw,tl,te,G,0,y,front+.018+tl/2,E);};
+  let bobZ=null;
   if(s.ens==='priedieu'||s.ens==='coffre'){
     const[sw0,sdeb,se]=m('seuil'),[w,L,H]=m('cof'),te=m('tom')[2],zb0=-L/2-.15,zb1=zb0+L;
     const jm=new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:.9});
@@ -545,16 +546,16 @@ function build(){
       // prie-Dieu : dalle à hauteur du dessous de la tombale, même épaisseur, débord 3 cm devant et côtés
       slab(w+.06,d+.03,te,G,0,H-te,zr+(d+.03)/2,E);
       // tombale ouvrante : déborde 3 cm côtés/arrière, son nez repose 3 cm sur le prie-Dieu
-      // bobechon fixe à l'arrière (porte socle et stèle), tombale ouvrante devant
-      const bb=m('bob')[0],zt=zb0+bb;
-      slab(w+.06,bb+.03-.002,te,G,0,H,(zb0-.03+zt-.002)/2,E);
+      // bobechon : bloc pleine largeur posé sur le coffre à la tête, porte la stèle ; la tombale vient buter devant
+      const zt=zb0-.03+cD;
+      slab(w+.06,cD,te+cH,A,0,H,zb0-.03+cD/2,E);bobZ=zb0-.03+cD/2;
       slab(w+.06,zr+.03-zt-.002,te,G,0,H,(zt+.002+zr+.03)/2,E);
       by=H+te;head=zb0-.03;target=.3+H*.5;
     }else{
       slab(sw0,.1+sdeb,se,A,0,0,zb1-.1+(.1+sdeb)/2,E);
       slab(w,L,H,G,0,0,(zb0+zb1)/2,'droit');
-      const bb=m('bob')[0],zt=zb0+bb;
-      slab(w+.04,bb+.02-.002,te,G,0,H,(zb0-.02+zt-.002)/2,E);   // bobechon
+      const zt=zb0-.02+cD;
+      slab(w+.04,cD,te+cH,A,0,H,zb0-.02+cD/2,E);bobZ=zb0-.02+cD/2;   // bobechon
       slab(w+.04,zb1+.02-zt-.002,te,G,0,H,(zt+.002+zb1+.02)/2,E); // tombale monolithique ouvrante
       by=H+te;head=zb0-.02;target=.3+H*.5;
     }
@@ -595,9 +596,10 @@ function build(){
     else{slab(tw,tl,.07,G,((F.d?hb:0)-(F.g?hb:0))/2,ch,(z0+z1)/2,E);by=ch+.07;head=z0-.03;tombale(by,head+.04+cD);}
   }
   else{const[w,l,e]=m('sem');slab(w,l,e,A,0,0,-1.05+l/2,E);by=e;head=-1.05;}
-  const zH=head+.04+cD/2;
+  const zH=bobZ??head+.04+cD/2;
   let sy=by+cH;
-  if(cro){const tiers=[[cW+.14,cD+.14,cH*.38],[cW+.06,cD+.06,cH*.33],[cW,cD,cH*.29]];let y=by;tiers.forEach(([w,d,hh])=>{slab(w,d,hh,A,0,y,zH,E);y+=hh;});sy=y;}
+  if(bobZ!=null){}
+  else if(cro){const tiers=[[cW+.14,cD+.14,cH*.38],[cW+.06,cD+.06,cH*.33],[cW,cD,cH*.29]];let y=by;tiers.forEach(([w,d,hh])=>{slab(w,d,hh,A,0,y,zH,E);y+=hh;});sy=y;}
   else slab(cW,cD,cH,A,0,by,zH,E);
   const g=new THREE.Group();g.position.set(-sw/2,sy,zH-Math.max(0,cD/2-th/2-.04));
   const z0=th/2,bt=bev(E,th).t;let Z;
@@ -641,7 +643,7 @@ function nomenclature(s){
     const te=D.tom[2],se=D.seuil[2];pc('Seuil',(D.pd?D.pd[0]:10)+D.seuil[1],D.seuil[0],se,a);
     if(D.pd){const d=D.pd[0];pc('Plaques de côté ×2',L-d,h,3,g,{...H,q:2});pc('Plaques de côté sous prie-Dieu ×2',d,h-te-se,3,g,{...H,q:2});pc('Façade',h-te-se,w,3,g,H);pc('Prie-Dieu',d+3,w+6,te,g);}
     else{pc('Plaques de côté ×2',L,h,3,g,{...H,q:2});pc('Plaque de façade',h,w,3,g,H);}
-    pc('Plaque arrière',h,w,3,g,H);if(D.bob)pc('Bobechon',D.bob[0]+(D.pd?3:2),D.tom[0],D.tom[2],g);}
+    pc('Plaque arrière',h,w,3,g,H);pc('Bobechon',D.soc[1],D.soc[0],D.tom[2]+D.soc[2],a);}
   if(D.tom)pc(s.mono||s.ens==='coffre'?'Tombale monolithique':s.ens==='priedieu'?'Tombale ouvrante':'Tombale',D.tom[1],D.tom[0],D.tom[2],g);
   if(D.bord){const L=(D.sem[1]-D.soc[1]-8),l=D.sem[0]-4;pc('Bordures (×4)',2*L+2*l,D.bord[0],D.bord[1],g);}
   if(D.cav){const[w,l,h]=D.cav,F=faces(),H={habillage:true};
@@ -649,7 +651,7 @@ function nomenclature(s){
     pc('Joues ×2',h,D.joue[0],3,s.accent==='meme'?g:a,{...H,q:2});
     if(F.g)pc('Côté gauche',l+3+(F.ar?3:0),h,3,g,H);if(F.d)pc('Côté droit',l+3+(F.ar?3:0),h,3,g,H);if(F.ar)pc('Arrière',w,h,3,g,H);
     if(!s.mono)pc('Dessus de caveau',l+3+(F.ar?3:0)+6,w+(F.g?3:0)+(F.d?3:0)+6,7,g);pc('Marche',D.marche[1],D.marche[0],D.marche[2],a);}
-  if(s.forme.id==='croissant')pc('Socle 3 gradins',D.soc[1]+.1,D.soc[0]+.1,D.soc[2],a);else pc('Socle',D.soc[1],D.soc[0],D.soc[2],a);
+  if(D.cof){}else if(s.forme.id==='croissant')pc('Socle 3 gradins',D.soc[1]+.1,D.soc[0]+.1,D.soc[2],a);else pc('Socle',D.soc[1],D.soc[0],D.soc[2],a);
   const fr=s.forme.id==='croissant'?0:(D.fruit?.[0]||0);
   pc('Stèle '+s.forme.nom.toLowerCase()+(fr?` (fruit ${fr} cm/côté, ${D.ste[0]+2*fr} cm en haut)`:''),D.ste[1],D.ste[0]+2*fr,D.ste[2],g,{stele:true});
   P.forEach(p=>{const surf=p.L*p.l/1e4*(p.q||1),vol=surf*p.e/100,f=p.stele&&s.forme.id!=='droite'?.88:1;

@@ -18,6 +18,7 @@ button,input,textarea,select{font:inherit;font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+
 </head>
 <body>
 
@@ -1464,8 +1465,138 @@ $('devis').addEventListener('submit',async e=>{
   const cp=$('copier');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(corps);cp.textContent='Copié';}catch(_){cp.textContent='Copie impossible';}};
 });
 if(/[?&]envoye=1/.test(location.search)){const box=$('done');box.style.display='block';box.innerHTML='<b>Merci, votre demande est bien envoyée</b>, avec le plan et la maquette 3D de votre monument. Nous vous rappelons rapidement.';setTimeout(()=>$('devis').scrollIntoView({behavior:'smooth'}),1500);}
+
+/* ===== Onglets libres + choix rapide du granit (maquette) ===== */
+(()=>{
+  const sec=document.querySelector('main.wrap > section:not(.stage)'),P=[...sec.children].filter(e=>e.classList.contains('panel'));
+  [1,6,7,8].forEach(k=>{const t={1:'Plaquage et dimensions',6:'Placer la gravure sur la pierre',7:'Travaux à prévoir',8:'Vos coordonnées'}[k];const h=document.createElement('p');h.className='soustitre';h.textContent=t;P[k].querySelector('h2').after(h);});
+  const dims=$('dims'),det=document.createElement('details');det.className='dimsplus';
+  det.innerHTML='<summary><span>Dimensions sur mesure<small>Déjà calculées pour vous. À ajuster seulement si vous avez des cotes précises.</small></span></summary>';
+  dims.before(det);det.append(dims);
+  const ST=[['Structure',[0,1]],['Forme',[2]],['Granit',[3]],['Gravure',[4,6]],['Symbole',[5]],['Devis',[7,8]]];
+  const nav=document.createElement('nav');nav.className='ong';nav.setAttribute('aria-label','Rubriques');
+  nav.innerHTML=ST.map((t,i)=>`<button type="button" data-o="${i}"><span>${t[0]}</span><small></small></button>`).join('');
+  sec.prepend(nav);
+  const tabs=ST.map(([t,ids],i)=>{const d=document.createElement('div');d.className='step';ids.forEach(k=>d.append(P[k]));sec.append(d);return d;});
+  const rec=document.createElement('dl');rec.className='recap';tabs[5].prepend(rec);
+  const val=()=>{const e=etat();return[TYPES[TYP]?.nom,e.forme.nom,nom(GRANITS,e.granit),e.titre||'—',e.sym==='aucun'?'Aucun':nom(SYMBOLES,e.sym),$('fourchette').textContent];};
+  const recap=()=>{const v=val(),L=[['Structure',v[0],0],['Forme',v[1],1],['Granit',v[2],2],['Inscription',[etat().titre,...etat().lignes].filter(Boolean).slice(0,3).join(' · '),3],['Symbole',v[4]+(etat().med?' · photo porcelaine':''),4],['Estimation',v[5],null]];
+    rec.innerHTML=L.map(([a,b,go])=>`<div><dt>${a}</dt><dd>${esc(b||'—')}</dd>${go!=null?`<button type="button" data-go="${go}">Modifier</button>`:''}</div>`).join('');};
+  rec.onclick=e=>{const b=e.target.closest('[data-go]');if(b)ouvrir(+b.dataset.go);};
+  const sous=()=>{const v=val();nav.querySelectorAll('small').forEach((sm,i)=>sm.textContent=i<5?v[i]:'Envoyer');if(cur===5)recap();};
+  let cur=0;
+  function ouvrir(i,scroll=true){cur=i;tabs.forEach((d,k)=>d.classList.toggle('on',k===i));
+    nav.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+    nav.querySelector(`[data-o="${i}"]`).scrollIntoView({inline:'center',block:'nearest',behavior:scroll?'smooth':'auto'});
+    if(i===3)requestAnimationFrame(()=>{try{drawEditor();}catch(_){}});
+    sous();
+    if(scroll){const top=nav.getBoundingClientRect().top+scrollY-(innerWidth<900?document.querySelector('.stage').offsetHeight:16);if(Math.abs(scrollY-top)>40)scrollTo({top,behavior:'smooth'});}}
+  nav.onclick=e=>{const b=e.target.closest('[data-o]');if(b)ouvrir(+b.dataset.o);};
+  // choix rapide du granit, directement sur la 3D
+  const rap=document.createElement('div');rap.className='rapide';rap.setAttribute('aria-label','Granit');
+  rap.innerHTML=GRANITS.map(g=>`<button type="button" data-g="${g.id}" title="${g.nom}" aria-label="${g.nom}" style="background-image:url(granits/${g.id}.jpg)"></button>`).join('');
+  document.querySelector('.view').append(rap);
+  const rapMaj=()=>{const g=etat().granit;rap.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));};
+  rap.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const r=$('granit-'+b.dataset.g);if(r){r.click();}};
+  // barre du bas : prix + accès direct au devis
+  const bas=document.createElement('div');bas.className='wzbas';
+  bas.innerHTML='<div class="wzprix"><small>Estimation posé et gravé</small><b id="wzp">—</b></div><button type="button" class="wzsuiv">Mon devis</button>';
+  sec.append(bas);
+  bas.querySelector('.wzsuiv').onclick=()=>{if(cur===5)$('devis').requestSubmit();else ouvrir(5);};
+  const majTout=()=>{$('wzp').textContent=$('fourchette').textContent;rapMaj();sous();bas.querySelector('.wzsuiv').textContent=cur===5?'Envoyer':'Mon devis';};
+  new MutationObserver(majTout).observe($('fourchette'),{childList:true,characterData:true,subtree:true});
+  document.addEventListener('change',()=>setTimeout(majTout,60));
+  const env=$('devis').querySelector('button[type=submit]');if(env)env.closest('.row').hidden=true;
+  const pose=()=>{nav.style.top=innerWidth<900?document.querySelector('.stage').offsetHeight+'px':'0px';};addEventListener('resize',pose);pose();
+  ouvrir(0,false);const _o=ouvrir;ouvrir=(i,sc)=>{_o(i,sc);majTout();};majTout();
+})();
 }
 </script>
+
+<style>
+/* ===== Parcours guidé (maquette) ===== */
+header{padding-bottom:14px}
+header p{max-width:52ch}
+.wz{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:st}
+.wz li{flex:1;min-width:0}
+.wz button{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;font:inherit;font-size:12px;color:var(--soft);cursor:pointer}
+.wz button i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-weight:700;font-size:14px;background:light-dark(#e9ecf2,#22324d);color:light-dark(#53607a,#aab4c6);transition:background .2s,color .2s,transform .2s}
+.wz button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wz button[aria-current=step] i{background:#14233c;color:#fff;transform:scale(1.12);box-shadow:0 0 0 4px light-dark(#14233c22,#ffffff22)}
+.wz button[aria-current=step]{color:light-dark(#14233c,#fff);font-weight:600}
+.wz button.fait i{background:light-dark(#dfe7f3,#2a3f62);color:light-dark(#14233c,#cfd8e6)}
+.wz button.fait i::after{content:"✓"}
+.wz button.fait i b{display:none}
+.wzbarre{height:4px;border-radius:4px;background:light-dark(#e9ecf2,#22324d);margin:-6px 0 16px;overflow:hidden}
+.wzbarre i{display:block;height:100%;background:#14233c;border-radius:4px;transition:width .35s ease}
+.step{display:none;animation:wzin .3s ease}
+.step.on{display:grid;gap:18px}
+@keyframes wzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.steptitre{margin:0 0 2px;font-family:Cinzel,Georgia,serif;font-size:22px;color:light-dark(#14233c,#fff)}
+.stepsous{margin:0 0 6px;color:var(--soft);font-size:15px}
+.step .panel>h2{display:none}
+.step .panel{padding-top:16px}
+.step .soustitre{margin:2px 0 12px;font-size:17px;font-weight:700;color:light-dark(#14233c,#fff)}
+details.dimsplus{border:1.5px dashed light-dark(#cfd6e2,#33476b);border-radius:12px;padding:0 14px}
+details.dimsplus[open]{padding-bottom:14px}
+details.dimsplus summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.dimsplus summary::after{content:"Ajuster ▾";font-weight:500;font-size:14px;color:var(--soft)}
+details.dimsplus[open] summary::after{content:"Fermer ▴"}
+details.dimsplus summary small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.recap{display:grid;gap:0;border-radius:16px;overflow:hidden;border:1px solid light-dark(#e6e9ef,#26344d);background:light-dark(#fff,#1a2840)}
+.recap div{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid light-dark(#eef0f4,#22324d)}
+.recap div:first-child{border-top:0}
+.recap dt{flex:none;width:104px;color:var(--soft);font-size:13px}
+.recap dd{margin:0;flex:1;font-weight:600;font-size:15px;min-width:0}
+.recap button{flex:none;border:0;background:none;color:light-dark(#2c5596,#9ec0ff);font:inherit;font-size:14px;cursor:pointer;padding:6px}
+.wzbas{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));margin:4px -14px 0;background:light-dark(#ffffffee,#0f1b2eee);backdrop-filter:blur(10px);border-top:1px solid light-dark(#e6e9ef,#26344d)}
+.wzprix{flex:1;min-width:0;line-height:1.15}
+.wzprix small{display:block;font-size:12px;color:var(--soft)}
+.wzprix b{font-family:Cinzel,Georgia,serif;font-size:19px;color:light-dark(#14233c,#f3ead6);white-space:nowrap}
+.wzbas button{flex:none;font:inherit;font-weight:600;font-size:15px;border-radius:12px;padding:13px 18px;cursor:pointer;border:0}
+.wzprec{background:light-dark(#eef1f6,#22324d);color:light-dark(#14233c,#fff)}
+.wzsuiv{background:#14233c;color:#fff;box-shadow:0 6px 16px -6px #14233caa}
+.wzsuiv:hover{background:#1f3456}
+.wzprec[hidden]{display:none}
+@media(max-width:899px){
+  .stage{position:sticky;top:0;z-index:20;border-radius:0 0 22px 22px;margin:-18px -14px 0}
+  .view{height:31vh;min-height:220px;border-radius:0!important}
+  .cams{bottom:8px;gap:5px}
+  .cams button{min-height:34px;padding:4px 11px;font-size:13px}
+  .wzprix b{font-size:16px}
+  .wzbas button{padding:12px 14px;font-size:14px}
+  .stage .est,.stage .lines,.stage .demo,.stage .note{display:none}
+  .cams{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-left:10px;padding-right:10px}
+  .cams::-webkit-scrollbar{display:none}
+  .cams button{flex:none}
+  header{padding:12px 16px 10px}
+  header h1{font-size:20px}
+  header p{display:none}
+  .wz button span{font-size:11px}
+}
+@media(min-width:900px){
+  .wzbas{margin:4px 0 0;border-radius:16px;border:1px solid light-dark(#e6e9ef,#26344d);bottom:16px}
+  .stage .est{display:flex}
+  .wzprix{visibility:hidden}
+}
+</style>
+
+<style>
+.wz,.wzbarre,.steptitre,.stepsous{display:none!important}
+.ong{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:4px 14px 2px;position:sticky;z-index:15;background:linear-gradient(var(--bg) 82%,transparent)}
+.ong::-webkit-scrollbar{display:none}
+.ong button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:96px;max-width:150px;padding:9px 13px 10px;border-radius:14px;border:1.5px solid light-dark(#e3e7ee,#26344d);background:light-dark(#fff,#1a2840);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.ong button span{font-size:12px;color:var(--soft);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.ong button small{font-size:14px;font-weight:600;color:light-dark(#14233c,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ong button[aria-selected=true]{background:#14233c;border-color:#14233c}
+.ong button[aria-selected=true] span{color:#aab9d4}
+.ong button[aria-selected=true] small{color:#fff}
+.rapide{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:3px}
+.rapide::-webkit-scrollbar{display:none}
+.rapide button{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #ffffffcc;background-size:cover;background-position:center;box-shadow:0 2px 6px #0004;cursor:pointer;transition:transform .15s}
+.rapide button[aria-pressed=true]{border-color:#14233c;box-shadow:0 0 0 3px #fff,0 2px 8px #0006;transform:scale(1.12)}
+@media(min-width:900px){.ong{top:0;margin:0 0 14px;padding:4px 0 2px;flex-wrap:wrap;overflow:visible}.ong button{flex:1}}
+</style>
 <style>.mus{position:fixed;left:14px;bottom:90px;z-index:2147483000;background:#14233c;color:#f3ead6;border:1px solid #c9a24b;border-radius:999px;padding:10px 16px;font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);min-height:44px}</style>
 <button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>
 <audio id="aud" src="../img/ambiance.mp3" loop preload="auto"></audio>

@@ -612,7 +612,8 @@ function plaque(shape,t,M,edge){
 
 /* ---------- Gravure (texture) ---------- */
 function drawSym(x,id,cx,cy,S,col){
-  const Mo=MOTIFS[id];if(Mo){x.save();x.translate(cx,cy);const k=S/1200;x.scale(k,k);x.translate(-600,-600);x.fillStyle=col;x.fill(Mo.p,'evenodd');x.restore();return;}
+  const Mo=MOTIFS[id];if(Mo){x.save();x.translate(cx,cy);const k=S/1200;x.scale(k,k);x.translate(-600,-600);x.beginPath();x.rect(8,8,1184,1184);x.clip(); // coupe les filets parasites du cadre de vectorisation
+    x.fillStyle=col;x.fill(Mo.p,'evenodd');x.restore();return;}
   x.fillStyle=col;
   if(id==='croix'){const a=S*.11;x.fillRect(cx-a/2,cy-S/2,a,S);x.fillRect(cx-S*.31,cy-S*.22,S*.62,a);}
   if(id==='croissant'){

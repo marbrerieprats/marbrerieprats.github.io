@@ -1510,6 +1510,91 @@ if(/[?&]envoye=1/.test(location.search)){const box=$('done');box.style.display='
   const pose=()=>{nav.style.top=innerWidth<900?document.querySelector('.stage').offsetHeight+'px':'0px';};addEventListener('resize',pose);pose();
   ouvrir(0,false);const _o=ouvrir;ouvrir=(i,sc)=>{_o(i,sc);majTout();};majTout();
 })();
+
+/* ===== Mes monuments : sauvegarde dans le navigateur + lien à partager ===== */
+(()=>{
+  const CLE='prats-monuments',AUTO='prats-encours',st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(_){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}}};
+  const champs=()=>[...document.querySelectorAll('main input,main textarea')].filter(e=>!e.closest('#devis')&&e.type!=='file'&&e.type!=='hidden'&&!/^d-/.test(e.id));
+  function capter(avecPhoto){
+    const r={},c={},v={},d={};
+    champs().forEach(e=>{if(e.type==='radio'){if(e.checked)r[e.name]=e.value;}else if(e.type==='checkbox'){if(e.id)c[e.id]=e.checked;}else if(e.id)v[e.id]=e.value;});
+    document.querySelectorAll('[id^=gp-]').forEach(e=>v[e.id]=e.value);
+    document.querySelectorAll('#dims input[id^=d-]').forEach(e=>d[e.id]=e.value);
+    const o={v:1,fam:FAM,typ:TYP,r,c,v,d,items:ITEMS.map(it=>({...it})),nlib:NLIB};
+    if(avecPhoto&&PHOTO){try{const k=Math.min(1,700/Math.max(PHOTO.width,PHOTO.height)),cv=document.createElement('canvas');cv.width=PHOTO.width*k;cv.height=PHOTO.height*k;cv.getContext('2d').drawImage(PHOTO,0,0,cv.width,cv.height);o.photo=cv.toDataURL('image/jpeg',.82);}catch(_){}}
+    return o;}
+  async function restaurer(o){
+    if(!o||!o.typ)return;
+    const f=document.querySelector(`.fam[data-f="${o.fam}"]`);if(f)f.click();
+    const t=document.querySelector(`.typ[data-t="${o.typ}"]`);if(t)t.click();
+    for(const[n,val]of Object.entries(o.r||{})){const e=document.querySelector(`input[name="${n}"][value="${CSS.escape(val)}"]`);if(e)e.checked=true;}
+    for(const[id,val]of Object.entries(o.c||{})){const e=$(id);if(e)e.checked=val;}
+    for(const[id,val]of Object.entries(o.v||{})){const e=$(id);if(e)e.value=val;}
+    maj();
+    for(const[id,val]of Object.entries(o.d||{})){const e=$(id);if(e)e.value=val;}
+    maj();
+    if(o.items){ITEMS=o.items.map(it=>({...it}));NLIB=o.nlib||0;}
+    if(o.photo){try{const b=await (await fetch(o.photo)).blob();await chargePhoto(new File([b],'photo-defunt.jpg',{type:'image/jpeg'}));}catch(_){}}
+    maj();try{drawEditor();}catch(_){}
+    $('titre').dispatchEvent(new Event('change',{bubbles:true}));}
+  // --- lien à partager : tout sauf la photo, dans l'adresse
+  const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),deb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+  const lien=()=>{const o=capter(false);return location.origin+location.pathname+'#m='+b64(JSON.stringify(o));};
+  // --- interface
+  const css=document.createElement('style');css.textContent=`
+  @media(max-width:520px){.mestxt{display:none}.mesbtn{padding:11px 14px!important}}
+  .mesbtn{background:light-dark(#eef1f6,#22324d)!important;color:light-dark(#14233c,#fff)!important;box-shadow:none!important;padding:13px 14px!important}
+  .feuille{position:fixed;inset:0;z-index:2147483600;display:none;align-items:flex-end;justify-content:center;background:#0b1628aa}
+  .feuille.on{display:flex}
+  .feuille>div{width:min(560px,100%);max-height:86vh;overflow:auto;background:light-dark(#fff,#14233c);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0005}
+  @media(min-width:700px){.feuille{align-items:center}.feuille>div{border-radius:22px}}
+  .feuille h3{margin:0 0 4px;font-family:Cinzel,Georgia,serif;font-size:21px;color:light-dark(#14233c,#fff)}
+  .feuille p{margin:0 0 14px;color:var(--soft);font-size:14px;line-height:1.45}
+  .fl{display:flex;gap:8px;margin-bottom:18px}.fl input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid light-dark(#dde2ea,#33476b);background:light-dark(#fff,#1a2840);color:inherit}
+  .fb{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:#14233c;color:#fff}
+  .fb.clair{background:light-dark(#eef1f6,#22324d);color:light-dark(#14233c,#fff)}
+  .mliste{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+  .mliste li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid light-dark(#e6e9ef,#26344d)}
+  .mliste li div{flex:1;min-width:0}.mliste b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mliste small{color:var(--soft);font-size:13px}
+  .mliste button{font:inherit;font-size:14px;border:0;background:none;color:light-dark(#2c5596,#9ec0ff);cursor:pointer;padding:6px}
+  .mliste button.sup{color:light-dark(#9a3b2e,#e6a090)}
+  .fvide{color:var(--soft);font-size:14px;padding:6px 0 14px}
+  .toast{position:fixed;left:50%;bottom:96px;width:max-content;transform:translateX(-50%);z-index:2147483500;background:#14233c;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;box-shadow:0 8px 24px #0005;display:flex;gap:12px;align-items:center;max-width:calc(100% - 28px)}
+  .toast button{font:inherit;font-weight:600;border:0;background:none;color:#ffd96b;cursor:pointer;padding:4px}`;
+  document.head.append(css);
+  const fe=document.createElement('div');fe.className='feuille';fe.setAttribute('role','dialog');fe.setAttribute('aria-modal','true');fe.setAttribute('aria-label','Mes monuments');
+  fe.innerHTML=`<div><h3>Mes monuments</h3><p>Enregistrez votre composition pour la retrouver plus tard sur cet appareil, ou partagez-la avec un lien.</p>
+    <div class="fl"><input id="mnom" placeholder="Nom, ex. Monument de papa" maxlength="60"><button type="button" class="fb" id="msave">Enregistrer</button></div>
+    <ul class="mliste" id="mliste"></ul>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="fb clair" id="mlien">Copier le lien de ce monument</button><button type="button" class="fb clair" id="mfermer">Fermer</button></div>
+    <p style="margin:12px 0 0;font-size:13px">Vos monuments restent sur cet appareil, dans ce navigateur. Le lien permet de l'ouvrir ailleurs ou de l'envoyer à la famille (sans la photo).</p></div>`;
+  document.body.append(fe);
+  const toast=(txt,btn,act)=>{document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<span>${esc(txt)}</span>${btn?`<button type="button">${esc(btn)}</button>`:''}`;document.body.append(t);if(btn)t.querySelector('button').onclick=()=>{act();t.remove();};setTimeout(()=>t.remove(),btn?9000:3500);};
+  const liste=()=>{const L=st.get(CLE,[]);$('mliste').innerHTML=L.length?L.map((m,i)=>`<li><div><b>${esc(m.nom)}</b><small>${esc(m.resume||'')} · ${new Date(m.date).toLocaleDateString('fr-FR')}</small></div><button type="button" data-ouv="${i}">Ouvrir</button><button type="button" class="sup" data-sup="${i}" aria-label="Supprimer ${esc(m.nom)}">Supprimer</button></li>`).join(''):'<li class="fvide" style="border:0;padding:0">Aucun monument enregistré pour l’instant.</li>';};
+  const resume=()=>{const e=etat();return[TYPES[TYP]?.nom,nom(GRANITS,e.granit),$('fourchette').textContent].filter(Boolean).join(' · ');};
+  const ouvrirF=()=>{liste();fe.classList.add('on');setTimeout(()=>$('mnom').focus(),50);};
+  const fermerF=()=>fe.classList.remove('on');
+  fe.onclick=e=>{if(e.target===fe)fermerF();};$('mfermer').onclick=fermerF;addEventListener('keydown',e=>{if(e.key==='Escape')fermerF();});
+  $('msave').onclick=()=>{const n=$('mnom').value.trim()||`Monument du ${new Date().toLocaleDateString('fr-FR')}`,L=st.get(CLE,[]),o=capter(true);
+    const i=L.findIndex(m=>m.nom===n),m={nom:n,date:Date.now(),resume:resume(),etat:o};if(i>=0)L[i]=m;else L.unshift(m);
+    if(!st.set(CLE,L.slice(0,20))){delete m.etat.photo;st.set(CLE,L.slice(0,20));}
+    $('mnom').value='';liste();toast(`« ${n} » est enregistré`);};
+  $('mliste').onclick=e=>{const o=e.target.closest('[data-ouv]'),d=e.target.closest('[data-sup]'),L=st.get(CLE,[]);
+    if(o){restaurer(L[+o.dataset.ouv].etat);fermerF();toast(`« ${L[+o.dataset.ouv].nom} » est ouvert`);}
+    if(d){const m=L.splice(+d.dataset.sup,1)[0];st.set(CLE,L);liste();toast(`« ${m.nom} » supprimé`,'Annuler',()=>{const L2=st.get(CLE,[]);L2.splice(+d.dataset.sup,0,m);st.set(CLE,L2);liste();});}};
+  $('mlien').onclick=async()=>{const u=lien();try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Mon monument · PRATS marbrerie',url:u});}else{await navigator.clipboard.writeText(u);toast('Lien copié : vous pouvez le coller dans un message');}}catch(_){prompt('Copiez ce lien :',u);}};
+  // bouton dans la barre du bas
+  const bas=document.querySelector('.wzbas');if(bas){const b=document.createElement('button');b.type='button';b.className='mesbtn';b.innerHTML='<span aria-hidden="true" style="font-size:18px">♡</span><span class="mestxt"> Enregistrer</span>';b.setAttribute('aria-label','Mes monuments : enregistrer ou retrouver');b.onclick=ouvrirF;bas.querySelector('.wzsuiv').before(b);}
+  // reprise automatique de la session en cours
+  let pret=false;const sauver=()=>{if(pret)st.set(AUTO,capter(false));};
+  document.addEventListener('change',()=>setTimeout(sauver,120));document.addEventListener('input',()=>{clearTimeout(sauver.t);sauver.t=setTimeout(sauver,600);});
+  document.addEventListener('pointerup',()=>setTimeout(sauver,150));
+  setTimeout(async()=>{
+    const h=location.hash.match(/^#m=([\w-]+)/);
+    if(h){try{await restaurer(JSON.parse(deb64(h[1])));toast('Monument ouvert depuis le lien');history.replaceState(null,'',location.pathname+location.search);}catch(_){}}
+    else{const a=st.get(AUTO,null);if(a&&a.typ){const def=JSON.stringify(capter(false));await restaurer(a);if(JSON.stringify(capter(false))!==def)toast('Nous avons retrouvé votre monument','Repartir de zéro',()=>{try{localStorage.removeItem(AUTO);}catch(_){}location.reload();});}}
+    pret=true;},900);
+})();
 }
 </script>
 

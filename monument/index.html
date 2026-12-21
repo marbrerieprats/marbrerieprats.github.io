@@ -71,7 +71,7 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
   </div>
   <div class="lines" id="lignes"></div>
   <p class="demo" id="demo" hidden>Prix d'exemple : les tarifs réels de l'atelier restent à renseigner.</p>
-  <p class="note">Estimation TTC indicative, prix définitif au devis après visite du cimetière. Médaillon et accessoires en plus. Rendu d'illustration : le grain réel varie d'un bloc à l'autre.</p>
+  <p class="note">Estimation TTC indicative, prix définitif au devis après visite du cimetière. Médaillon et accessoires en plus. Couleurs et aspect des granits non contractuels : la pierre réelle est différente et varie d'un bloc à l'autre.</p>
 </section>
 
 <style>
@@ -224,6 +224,7 @@ header p{margin:8px auto 0;max-width:560px;color:#cfd6e2}
   </div>
   <div class="panel">
     <h2>4. Granit</h2>
+    <p class="nonctr"><b>Couleurs non contractuelles.</b> Les granits affichés sont une illustration : la vraie pierre est différente (teinte, veinage, grain) et chaque bloc est unique. Demandez-nous un échantillon pour la voir en vrai.</p>
     <h3>Granit principal · tombale, semelle, socle et marche</h3>
     <div class="opts gopts" id="granits"></div>
     <h3>Granit pièce par pièce</h3>
@@ -720,6 +721,7 @@ function drawEditor(){
   if(!surfOK(SURF,s.ens))SURF='stele';
   $('stabs').innerHTML=SURFS.filter(([k])=>surfOK(k,s.ens)).map(([k,n])=>`<button type="button" class="stab" role="tab" data-s="${k}" aria-selected="${k===SURF}">${n}</button>`).join('');
   const[W,H]=surfDims(SURF),box=cv.parentElement.clientWidth-28,maxH=Math.min(420,innerHeight*.5);
+  if(!(box>40)){return;} // éditeur masqué (onglet fermé) : on dessinera à l'ouverture
   EDK=Math.min(box/W,maxH/H);const dpr=Math.min(devicePixelRatio||1,2);
   cv.width=Math.round(W*EDK*dpr);cv.height=Math.round(H*EDK*dpr);cv.style.width=W*EDK+'px';cv.style.height=H*EDK+'px';
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W*EDK,H*EDK);
@@ -1681,6 +1683,8 @@ details.dimsplus summary small{display:block;font-weight:400;color:var(--soft);f
 .rapide button{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #ffffffcc;background-size:cover;background-position:center;box-shadow:0 2px 6px #0004;cursor:pointer;transition:transform .15s}
 .rapide button[aria-pressed=true]{border-color:#14233c;box-shadow:0 0 0 3px #fff,0 2px 8px #0006;transform:scale(1.12)}
 @media(min-width:900px){.ong{top:0;margin:0 0 14px;padding:4px 0 2px;flex-wrap:wrap;overflow:visible}.ong button{flex:1}}
+.nonctr{margin:0 0 14px;padding:10px 13px;border-radius:10px;background:light-dark(#fff7e6,#33290f);border-left:3px solid #c9a24b;font-size:13.5px;line-height:1.45;color:light-dark(#4d4430,#e8dcc0)}
+.rapide::after{content:'Couleurs non contractuelles';flex:none;align-self:center;font-size:11px;color:#fff;background:#0008;padding:3px 8px;border-radius:10px;white-space:nowrap}
 </style>
 <style>.mus{position:fixed;left:14px;bottom:90px;z-index:2147483000;background:#14233c;color:#f3ead6;border:1px solid #c9a24b;border-radius:999px;padding:10px 16px;font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3);min-height:44px}</style>
 <button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>

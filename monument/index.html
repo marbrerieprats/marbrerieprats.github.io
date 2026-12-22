@@ -26,7 +26,7 @@ button,input,textarea,select{font:inherit;font-size:16px}
 @font-face{font-family:PF8e0a38a0c4;src:url(polices/8e0a38a0c4.woff2) format('woff2')}
 @font-face{font-family:PFc6e977d274;src:url(polices/c6e977d274.woff2) format('woff2')}
 </style>
-</head>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14233c"><link rel="apple-touch-icon" href="/img/icone-apple.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PRATS"></head>
 <body>
 
 <style>
@@ -461,5 +461,5 @@ details.dimsplus summary small{display:block;font-weight:400;color:var(--soft);f
 <button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>
 <audio id="aud" src="../img/ambiance.mp3" loop preload="auto"></audio>
 <script>(function(){var b=document.getElementById("mus"),a=document.getElementById("aud");if(!b||!a)return;a.volume=1;function on(){b.textContent="♪ Musique : on";b.setAttribute("aria-pressed","true")}function off(){b.textContent="♪ Musique";b.setAttribute("aria-pressed","false")}b.onclick=function(ev){if(Date.now()-t0<600){return}if(a.paused){a.muted=false;a.load();var p=a.play();if(p&&p.then){p.then(on,function(){b.textContent="Son bloqué : augmente le volume"})}else{on()}}else{a.pause();off()}};var started=false;var t0=0;function go(){if(started||!a.paused)return;t0=Date.now();a.play().then(function(){started=true;on();rm()},function(){})}var ev=["touchstart","pointerdown","click","keydown","scroll"];function rm(){ev.forEach(function(e){document.removeEventListener(e,go,true)})}ev.forEach(function(e){document.addEventListener(e,go,{capture:true,passive:true})});go();a.addEventListener("error",function(){b.textContent="Musique indisponible"})})();</script>
-</body>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script></body>
 </html>

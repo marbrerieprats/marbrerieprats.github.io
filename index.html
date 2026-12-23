@@ -458,7 +458,27 @@ section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg2))}
   document.documentElement.className += ' js';
 })();
 </script>
-<button class="mus" id="mus" type="button" aria-pressed="false">♪ Musique</button>
-<audio id="aud" src="img/ambiance.mp3" loop preload="auto"></audio>
-<script>(function(){var b=document.getElementById("mus"),a=document.getElementById("aud");if(!b||!a)return;a.volume=1;function on(){b.textContent="♪ Musique : on";b.setAttribute("aria-pressed","true")}function off(){b.textContent="♪ Musique";b.setAttribute("aria-pressed","false")}b.onclick=function(ev){if(Date.now()-t0<600){return}if(a.paused){a.muted=false;a.load();var p=a.play();if(p&&p.then){p.then(on,function(){b.textContent="Son bloqué : augmente le volume"})}else{on()}}else{a.pause();off()}};var started=false;var t0=0;function go(){if(started||!a.paused)return;t0=Date.now();a.play().then(function(){started=true;on();rm()},function(){})}var ev=["touchstart","pointerdown","click","keydown","scroll"];function rm(){ev.forEach(function(e){document.removeEventListener(e,go,true)})}ev.forEach(function(e){document.addEventListener(e,go,{capture:true,passive:true})});go();a.addEventListener("error",function(){b.textContent="Musique indisponible"});var wasOn=false;function hide(){if(!a.paused){wasOn=true;a.pause();off()}}document.addEventListener("visibilitychange",function(){if(document.hidden)hide();else if(wasOn){wasOn=false;a.play().then(on,function(){})}});window.addEventListener("pagehide",hide);window.addEventListener("blur",function(){setTimeout(function(){if(document.hidden)hide()},300)});})();</script>
+<button class="mus" id="mus" type="button" aria-pressed="false">♪ Ambiance</button>
+<script>
+/* Ambiance de l'accueil : le matin (vent léger, oiseaux). Même règles que dans le configurateur. */
+(()=>{
+  const b=document.getElementById('mus'),AC=window.AudioContext||window.webkitAudioContext;if(!b)return;if(!AC){b.hidden=true;return;}
+  const F='monument/sons/matin.mp3',L=78,VOLUME=.4;let ctx=null,sortie=null,voix=null,brut=null,veut=true,actif=false,panne=false,clic=false,tour=0,att=0;
+  try{veut=sessionStorage.getItem('prats-son')!=='non';}catch(e){}
+  const peint=()=>{b.textContent=actif?'♪ Ambiance : on':'♪ Ambiance';b.setAttribute('aria-pressed',actif);b.title=actif?'Couper le son':'Mettre le son';};peint();
+  async function joue(s){const n=++tour;try{
+      if(!brut){const r=await fetch(F);if(!r.ok)throw 0;brut=await r.arrayBuffer();}if(n!==tour)return;
+      const son=await new Promise((ok,ko)=>ctx.decodeAudioData(brut.slice(0),ok,ko));if(n!==tour)return;
+      const t=ctx.currentTime,v={s:ctx.createBufferSource(),g:ctx.createGain()};v.s.buffer=son;v.s.loop=true;v.s.loopStart=.25;v.s.loopEnd=.25+L;v.g.gain.setValueAtTime(0,t);v.g.gain.setTargetAtTime(1,t,s);v.s.connect(v.g);v.g.connect(sortie);v.s.start(0,.25);voix=v;
+    }catch(e){if(n===tour&&!voix){actif=false;panne=true;peint();if(clic)b.textContent='Son indisponible';}}}
+  const suite=()=>{if(ctx.state!=='running'||!veut||actif||panne||att)return;att=setTimeout(()=>{att=0;if(veut&&!actif&&ctx.state==='running'){actif=true;peint();joue(clic?.7:1.1);}},60);};
+  const eveil=()=>{if(!ctx){ctx=new AC({latencyHint:'playback'});sortie=ctx.createGain();sortie.gain.value=VOLUME;sortie.connect(ctx.destination);ctx.onstatechange=suite;}if(ctx.state==='running')suite();else ctx.resume().then(suite,()=>{});};
+  ['pointerup','touchend','mousedown','keydown','click'].forEach(e=>document.addEventListener(e,x=>{if(veut&&!panne&&!document.hidden&&!b.contains(x.target)&&!(actif&&ctx.state==='running'))eveil();},{capture:true,passive:true}));
+  b.onclick=()=>{veut=!actif;clic=true;try{sessionStorage.setItem('prats-son',veut?'oui':'non');}catch(e){}
+    if(veut){panne=false;eveil();}else{tour++;actif=false;if(voix){const t=ctx.currentTime;voix.g.gain.cancelScheduledValues(t);voix.g.gain.setTargetAtTime(0,t,.18);voix.s.stop(t+1.3);voix=null;}peint();}};
+  addEventListener('online',()=>{panne=false;});
+  const tais=()=>{if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{});},reprend=()=>{if(ctx&&actif&&!document.hidden)ctx.resume().catch(()=>{});};
+  document.addEventListener('visibilitychange',()=>document.hidden?tais():reprend());addEventListener('pagehide',tais);addEventListener('pageshow',reprend);
+})();
+</script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script></body></html>

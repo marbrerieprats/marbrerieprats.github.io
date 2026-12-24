@@ -463,7 +463,7 @@ section.alt{background:linear-gradient(180deg,var(--bg2),var(--bg2))}
 /* Ambiance de l'accueil : le matin (vent léger, oiseaux). Même règles que dans le configurateur. */
 (()=>{
   const b=document.getElementById('mus'),AC=window.AudioContext||window.webkitAudioContext;if(!b)return;if(!AC){b.hidden=true;return;}
-  const F='monument/sons/matin.mp3',L=78,VOLUME=.4;let ctx=null,sortie=null,voix=null,brut=null,veut=true,actif=false,panne=false,clic=false,tour=0,att=0;
+  const F='monument/sons/matin.mp3',L=78,VOLUME=.16;let ctx=null,sortie=null,voix=null,brut=null,veut=true,actif=false,panne=false,clic=false,tour=0,att=0;
   try{veut=sessionStorage.getItem('prats-son')!=='non';}catch(e){}
   const peint=()=>{b.textContent=actif?'♪ Ambiance : on':'♪ Ambiance';b.setAttribute('aria-pressed',actif);b.title=actif?'Couper le son':'Mettre le son';};peint();
   async function joue(s){const n=++tour;try{
